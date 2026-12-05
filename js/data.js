@@ -189,6 +189,7 @@ SF.WEAPONS = {
     ]
   }
 };
+SF.PASSIVE_DMG = 0.55;
 SF.weaponStats = function (id, lv, evo) {
   const W = SF.WEAPONS[id];
   const s = Object.assign({}, W.base);
@@ -196,6 +197,7 @@ SF.weaponStats = function (id, lv, evo) {
     const d = W.lv[i].d;
     for (const k in d) s[k] = (s[k] || 0) + d[k];
   }
+  s.dmg *= SF.PASSIVE_DMG;   // 升级版：被动武器整体下调，把输出重心交给普攻与主动技能
   if (evo) { // 进化：全面强化
     s.dmg *= 1.7; s.cd *= 0.8; s.amount = (s.amount || 0) + 1;
     for (const k of ['radius', 'width', 'size', 'range']) if (s[k]) s[k] *= 1.25;
@@ -400,19 +402,22 @@ function mk(o) {
 SF.STAGES = {
   meadow: mk({
     id: 'meadow', name: '翡翠草原', icon: '🌿', desc: '新手的试炼场。击败史莱姆之王。',
-    bossAt: 480, hpMul: 1, dmgMul: 1, xpMul: 1, goldMul: 1, diff: 1, rate: 1,
+    bossAt: 420, hpMul: 1, dmgMul: 1, xpMul: 1, goldMul: 1, diff: 1, rate: 1,
     ground: ['#3d6d3f', '#366337', '#447a45'], deco: 'meadow', music: 0,
+    // 升级版节奏（约 7~8 分钟）：成长 → 精英 → 重甲兽 → 成长 → 雷霆机关 → 冲刺 → 古树守卫
     waves(w) {
       return [
-        w('slime', 0, 0.9, 3.0), w('bat', 40, 0.15, 1.4), w('skeleton', 80, 0.15, 1.5),
-        w('archer', 140, 0.08, 0.5), w('orc', 200, 0.08, 0.55), w('bomber', 260, 0.1, 0.6)
+        w('slime', 0, 0.9, 2.6), w('bat', 30, 0.15, 1.3), w('skeleton', 60, 0.15, 1.5),
+        w('archer', 105, 0.08, 0.5), w('orc', 165, 0.08, 0.5), w('bomber', 225, 0.1, 0.55)
       ];
     },
     events: [
-      { t: 25, k: 'swarm', e: 'bat', n: 12 }, { t: 100, k: 'ring', e: 'slime', n: 24 },
-      { t: 170, k: 'elite', e: 'orc' }, { t: 240, k: 'boss', e: 'mid1' },
-      { t: 310, k: 'swarm', e: 'bat', n: 30 }, { t: 360, k: 'ring', e: 'skeleton', n: 30 },
-      { t: 420, k: 'elite', e: 'orc' }, { t: 480, k: 'boss', e: 'boss1', final: true }
+      { t: 20, k: 'swarm', e: 'bat', n: 10 }, { t: 55, k: 'elite', e: 'slime' },
+      { t: 90, k: 'ring', e: 'slime', n: 22 }, { t: 130, k: 'boss', e: 'b_beast' },
+      { t: 190, k: 'swarm', e: 'bat', n: 22 }, { t: 220, k: 'elite', e: 'skeleton' },
+      { t: 275, k: 'boss', e: 'b_engine' },
+      { t: 335, k: 'ring', e: 'skeleton', n: 26 }, { t: 365, k: 'elite', e: 'orc' },
+      { t: 420, k: 'boss', e: 'b_treant', final: true }
     ]
   }),
   desert: mk({

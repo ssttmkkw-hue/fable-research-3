@@ -39,7 +39,7 @@ U.fmtNum = n => {
 };
 
 /* ---------- 存档 ---------- */
-const KEY = 'starfall_survivors_v1';
+const KEY = 'starfall_survivors_fable_v1', OLD_KEY = 'starfall_survivors_v1';   // 升级版独立存档；首次从原版复制，绝不写回原版键
 const Save = SF.Save = {};
 function defaults() {
   return {
@@ -47,7 +47,8 @@ function defaults() {
     meta: {}, chars: ['aileen'], stages: ['meadow'], best: {}, ach: {},
     items: { potion: 1 }, equip: ['potion', null],
     daily: null, mainIdx: 0, metaBuys: 0, dailyDone: 0, evos: 0, mapwKills: 0, chalDone: 0, ultsTotal: 0, dashesTotal: 0,
-    set: { sound: true, music: true, vib: true, dmg: true, hq: true, joy: 'float' },
+    set: { sound: true, music: true, vib: true, dmg: true, hq: true, joy: 'float', gfx: 'high', gfxAuto: true, shake: 1, flash: true, autoFire: true, hitstop: true },
+    loadout: {},
     sel: { stage: 'meadow', char: 'aileen' }
   };
 }
@@ -56,7 +57,7 @@ Save.data = defaults();
 Save.load = function () {
   const d = defaults();
   try {
-    const raw = localStorage.getItem(KEY);
+    const raw = localStorage.getItem(KEY) || localStorage.getItem(OLD_KEY);
     if (raw) {
       const o = JSON.parse(raw);
       for (const k in o) {

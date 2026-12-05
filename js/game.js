@@ -98,6 +98,7 @@ Core.shootAt = shootAt;
 Core.sfx = n => Audio().sfx(n);
 Core.fx = o => { G.fx.push(o); };
 Core.shake = v => { G.shake = Math.max(G.shake, v); };
+Core.brk = 0;    // 当前伤害的破甲/打断强度（0 无，>=1 可打断）
 Core.src = null; // 当前伤害来源（'mapw' / 'dash' / 'ult'），用于击杀归属
 
 /* ------------------------- 属性 ------------------------- */
@@ -117,7 +118,7 @@ function recalc() {
   st.regen = S.regen; st.armor = S.armor; st.magnet = S.magnet; st.growth = S.growth;
   st.greed = S.greed; st.luck = S.luck; st.amount = S.amount; st.revive = S.revive; st.reroll = S.reroll; st.skip = S.skip;
 }
-const xpNeed = lv => 4 + (lv - 1) * 5 + Math.floor(Math.pow(lv, 1.7) * 0.5);
+const xpNeed = lv => 5 + (lv - 1) * 7 + Math.floor(Math.pow(lv, 1.9) * 0.6);
 Game.xpNeed = xpNeed;
 
 function addWeapon(id) {
@@ -145,6 +146,8 @@ Game.start = function (stageId, charId) {
   // 本局武器池：初始武器 + 随机 9 种
   G.wpool = [ch.start].concat(U.shuffle(Object.keys(SF.WEAPONS).filter(id => id !== ch.start)).slice(0, 9));
   SF.Feat.start();
+  SF.Combat.start();
+  SF.Boss.start();
   // 开场预热：少量敌人，避免空等
   for (let i = 0; i < 7; i++) { const pt = edgePoint(Math.random() * TAU, -10 + Math.random() * 40); spawnEnemy(G.waveDefs[0].e, pt[0], pt[1]); }
   SF.Render && SF.Render.onStart && SF.Render.onStart();
@@ -163,13 +166,15 @@ function spawnEnemy(id, x, y, o) {
   const e = {
     id: G.nextId++, def, ai: def.ai, x, y, r: def.r, hp, maxHp: hp, spd: def.spd * (0.92 + Math.random() * 0.16) * (fz ? 1.12 : 1),
     dmg: def.dmg * st.dmgMul * (1 + t * 0.06 + late * 0.08) * (fz ? 1.15 : 1), xp: def.xp * st.xpMul, kx: 0, ky: 0, flash: 0, slow: 1, slowT: 0, stun: 0,
-    t: Math.random() * 6, face: 1, hitT: [0, 0, 0, 0, 0, 0, 0, 0], cd: 1 + Math.random() * 2, st: 0, dead: false, boss: !!def.boss,
+    t: Math.random() * 6, face: 1, hitT: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], cd: 1 + Math.random() * 2, st: 0, dead: false, boss: !!def.boss,
     elite: false, spr: null, sc: 1, nv: 0, pi: 0, bst: '', bt: 0, spiral: 0, sp: 0, sa: 0, dx: 0, dy: 0, big: false
   };
-  if (o && o.elite) { e.elite = true; e.hp = e.maxHp = e.maxHp * (G.frenzy ? 8 : 6); e.r *= 1.3; e.sc = 1.3; e.dmg *= 1.3; e.xp *= 6; }
+  if (o && o.elite) { e.elite = true; e.hp = e.maxHp = e.maxHp * (G.frenzy ? 8 : 6); e.r *= 1.3; e.sc = 1.3; e.dmg *= 1.3; e.xp *= 6; SF.Combat.onElite(e); }
+  if (def.static) { e.static = true; e.spd = 0; }
+  if (def.art) e.art = def.art;
   e.fly = !!(def.fly || FLY_SHAPES[def.shape]);
   if (e.r >= 26) { e.big = true; G.bigs.push(e); }
-  if (e.boss) { e.hitFlashNone = true; e.cd = 2.5; }
+  if (e.boss) { e.hitFlashNone = true; e.cd = 2.5; if (def.kind) SF.Boss.init(e); }
   G.enemies.push(e);
   return e;
 }
@@ -224,7 +229,7 @@ function runEvent(ev) {
     const [x, y] = ringPos(30);
     const e = spawnEnemy(ev.e, x, y);
     e.final = !!ev.final;
-    UIx().banner('💀 ' + e.def.name + ' 降临！', 2600);
+    if (!e.def.kind) UIx().banner('💀 ' + e.def.name + ' 降临！', 2600);
     Audio().sfx('boss'); Audio().music('boss'); G.shake = 8;
   }
 }
@@ -235,7 +240,7 @@ function director(dt) {
     const w = G.waveDefs[i];
     if (t < w.t0) continue;
     const k = Math.min(1, (t - w.t0) / Math.max(1, st.bossAt - w.t0));
-    G.acc[i] += (w.r0 + (w.r1 - w.r0) * k) * dt * st.rate * (G.frenzy ? 1.6 : 1) * (G.curseT > 0 ? 1.5 : 1);
+    G.acc[i] += (w.r0 + (w.r1 - w.r0) * k) * dt * st.rate * (G.frenzy ? 1.6 : 1) * (G.curseT > 0 ? 1.5 : 1) * (G.bossRef && G.bossRef.kind ? 0.4 : 1);
     while (G.acc[i] >= 1) {
       G.acc[i] -= 1;
       if (G.enemies.length < CAP_ENEMY) { const [x, y] = ringPos(Math.random() * 50); spawnEnemy(w.e, x, y); }
@@ -249,8 +254,12 @@ function hurt(e, dmg, kx, ky, noText) {
   if (e.dead) return;
   let crit = false;
   if (Math.random() < 0.05 + G.stats.luck * 0.5) { crit = true; dmg *= 2; }
-  e.hp -= dmg; e.flash = 0.09; e.lastSrc = Core.src;
-  if (!e.boss) { const k = e.big ? 0.25 : 1; e.kx += kx * k; e.ky += ky * k; }
+  const src = Core.src, brk = Core.brk || 0;
+  if (e.onHurt) { dmg = e.onHurt(e, dmg, kx, ky, src, brk); if (dmg <= 0) return; }
+  dmg = SF.Combat.modify(e, dmg, src, brk);
+  const by = G.dmgBy; if (by) by[src === 'basic' ? 'basic' : !src ? 'weapon' : (src === 'ult' || src === 'dash' || src[0] === 's') ? 'skill' : 'other'] += Math.min(dmg, e.hp);
+  e.hp -= dmg; e.flash = 0.09; e.lastSrc = src;
+  if (!e.boss && !e.static) { const k = e.big ? 0.25 : 1; e.kx += kx * k; e.ky += ky * k; }
   if (kx || ky) { const d = Math.hypot(kx, ky) || 1; SF.VFX.hit(e.x - kx / d * e.r * 0.6, e.y - ky / d * e.r * 0.6 - e.r * 0.2, kx, ky, crit ? '#ffd24a' : null); }
   if (!noText) popText(e.x, e.y - e.r, Math.round(dmg), crit ? '#ffd24a' : '#fff', crit);
   Audio().sfx('hit');
@@ -290,11 +299,13 @@ Core.blockBullets = function (x, y, r) {
 
 function hurtPlayer(dmg) {
   const P = G.p;
-  if (P.inv > 0 || P.dead || G.endT !== undefined) return;
+  if (P.dead || G.endT !== undefined) return;
+  if (SF.Combat.intercept(dmg)) return;
+  if (P.inv > 0) return;
   dmg = SF.Feat.onPlayerHurt(dmg);
   if (dmg <= 0) { P.inv = 0.25; return; }
   dmg = Math.max(1, Math.round(dmg - G.stats.armor));
-  P.hp -= dmg; P.inv = 0.5; G.hurtFlash = 1; G.shake = Math.max(G.shake, 5); G.damageTaken += dmg;
+  P.hp -= dmg; P.inv = 0.6; P.hitFlash = 0.12; G.hurtFlash = 1; SF.Combat.stop(0.06); G.shake = Math.max(G.shake, 5); G.damageTaken += dmg;
   popText(P.x, P.y - 24, '-' + dmg, '#ff6a7a', true);
   Audio().sfx('hurt');
   if (Save.data.set.vib && navigator.vibrate) { try { navigator.vibrate(30); } catch (e) { /* 忽略 */ } }
@@ -358,11 +369,16 @@ function dropLoot(e) {
 }
 function kill(e) {
   if (e.dead) return;
-  e.dead = true; G.kills++;
+  e.dead = true; if (!e.static) G.kills++;
+  SF.Combat.onKill(e);
+  if (e.onDie) e.onDie(e);
+  if (e.static) { SF.VFX.burst(e.x, e.y - 8, e.def.c2, 12, 200, 0.5, 3, 'shard'); Audio().sfx('explode'); return; }
   SF.Feat.onKill(e);
   const col = e.def.c1;
   if (e.boss) {
     G.bossKills++;
+    if (e.def.kind) SF.Boss.onKill(e);
+    SF.Combat.stop(0.12); G.slowT = 1.1; G.flash = 0.7; G.chroma = 1;
     SF.VFX.explosion(e.x, e.y, e.r * 2.2, [e.def.c2, '#ffffff'], { debris: col });
     burst(e.x, e.y, col, 24, 300, 0.9, 5, 'shard'); SF.VFX.sparkle(e.x, e.y, '#ffffff', 14);
     G.shake = 12; Audio().sfx('explode');
@@ -468,15 +484,16 @@ function updateEnemies(dt) {
     if (d < 0.001) { d = 0.001; dx = 0.001; }
     if (Math.abs(dx) > 3) e.face = dx > 0 ? 1 : -1;
     // 过远则传送回环带，保证密度
-    if (!e.boss && !e.bounty && d > 880) { const [x, y] = ringPos(); e.x = x; e.y = y; continue; }
+    if (!e.boss && !e.bounty && !e.static && d > 880) { const [x, y] = ringPos(); e.x = x; e.y = y; continue; }
     const sp = e.spd * (e.slowT > 0 ? e.slow : 1);
     let vx = 0, vy = 0;
     const ai = e.ai;
     // 地面单位绕开地形：沿流场方向前进（近身时直接追击）
     let ux = dx / d, uy = dy / d;
     if (!e.fly && !e.boss && d > 70) { const f = SF.Map.flowDir(e.x, e.y); if (f) { ux = f[0]; uy = f[1]; } }
-    if (e.stun > 0) { /* 眩晕 */ }
-    else if (ai === 'boss') { const v = bossAI(e, dt, dx, dy, d); vx = v[0]; vy = v[1]; }
+    if (e.static) { if (e.upd) e.upd(e, dt); continue; }
+    if (e.stun > 0 || e.still) { if (ai === 'boss' && e.def.kind) SF.Boss.stunned(e, dt); }
+    else if (ai === 'boss') { const v = e.def.kind ? SF.Boss.ai(e, dt, dx, dy, d) : bossAI(e, dt, dx, dy, d); vx = v[0]; vy = v[1]; }
     else if (ai === 'sine') {
       const a = Math.atan2(uy, ux) + Math.sin(e.t * 4 + e.id) * 0.9;
       vx = Math.cos(a) * sp; vy = Math.sin(a) * sp;
@@ -486,18 +503,22 @@ function updateEnemies(dt) {
       else if (d < keep - 60) { vx = -dx / d * sp * 0.9; vy = -dy / d * sp * 0.9; }
       else { vx = -dy / d * sp * 0.35; vy = dx / d * sp * 0.35; }
       e.cd -= dt;
-      if (e.cd <= 0 && d < 470) {
-        const s = e.def.shoot, a = Math.atan2(dy, dx);
-        for (let k = 0; k < s.n; k++) shootAt(e.x, e.y, a + (k - (s.n - 1) / 2) * s.spread, s.spd, e.dmg * (s.dmg / e.def.dmg) * 0.9, e.def.c2, 5);
-        e.cd = s.cd * U.rand(0.85, 1.15);
-      }
+      if (e.windup > 0) { // 出手前摇：停步、蓄力，结束时才发射
+        e.windup -= dt; vx *= 0.15; vy *= 0.15;
+        if (e.windup <= 0) {
+          const s = e.def.shoot, a = Math.atan2(dy, dx);
+          for (let k = 0; k < s.n; k++) shootAt(e.x, e.y, a + (k - (s.n - 1) / 2) * s.spread, s.spd, e.dmg * (s.dmg / e.def.dmg) * 0.9, e.def.c2, 5);
+          e.cd = s.cd * U.rand(0.85, 1.15);
+        }
+      } else if (e.cd <= 0 && d < 470) e.windup = 0.42;
     } else if (ai === 'charger') {
       if (e.st === 0) {
         vx = ux * sp; vy = uy * sp; e.cd -= dt;
         if (e.cd <= 0 && d < 380) { e.st = 1; e.bt = 0.6; }
       } else if (e.st === 1) {
         e.bt -= dt; e.flash = 0.04;
-        if (e.bt <= 0) { e.st = 2; e.bt = 0.65; e.dx = ux; e.dy = uy; }
+        if (e.lockAng === undefined) e.lockAng = Math.atan2(dy, dx);
+        if (e.bt <= 0) { e.st = 2; e.bt = 0.65; e.dx = Math.cos(e.lockAng); e.dy = Math.sin(e.lockAng); e.lockAng = undefined; }
       } else {
         e.bt -= dt; vx = e.dx * 330; vy = e.dy * 330;
         if (e.bt <= 0) { e.st = 0; e.cd = U.rand(2.2, 3.6); }
@@ -517,7 +538,7 @@ function updateEnemies(dt) {
     SF.Map.collide(e, e.r * 0.8, e.fly || e.boss);
 
     // 软分离（错帧处理）
-    if (!e.boss && ((frame + e.id) % 3) === 0) {
+    if (!e.boss && ((frame + e.id) % 3) === 0 && !(e.stun > 0 && e.elite)) {
       const list = query(e.x, e.y, e.r + 8);
       let c = 0;
       for (let k = 0; k < list.length && c < 4; k++) {
@@ -531,7 +552,7 @@ function updateEnemies(dt) {
       }
     }
     // 接触伤害
-    if (d < e.r + P.r * 0.85) {
+    if (d < e.r + P.r * 0.85 && !e.noTouch && !(e.stun > 0)) {
       if (ai === 'bomber') kill(e);
       else hurtPlayer(e.dmg);
     }
@@ -547,7 +568,7 @@ function updateProj(dt) {
     p.life -= dt;
     if (p.life <= 0) { p.dead = true; continue; }
     if (p.upd) p.upd(p, dt); else { p.x += p.vx * dt; p.y += p.vy * dt; }
-    if (p.dead) continue;
+    if (p.dead || p.nohit) continue;
     const list = query(p.x, p.y, p.r + 36);
     let stop = false;
     const test = (e) => {
@@ -557,9 +578,9 @@ function updateProj(dt) {
       if (p.rehit) { if (e.hitT[p.slot] > G.time) return; e.hitT[p.slot] = G.time + p.rehit; }
       else { if (p.hit.indexOf(e.id) !== -1) return; p.hit.push(e.id); }
       const sp = Math.hypot(p.vx, p.vy) || 1;
-      Core.src = p.src || null;
+      Core.src = p.src || null; Core.brk = p.brk || 0;
       hurt(e, p.dmg, p.vx / sp * p.kb, p.vy / sp * p.kb);
-      Core.src = null;
+      Core.src = null; Core.brk = 0;
       if (p.onHit) p.onHit(p, e);
       if (!p.rehit) { if (p.pierce <= 0) { p.dead = true; stop = true; } else p.pierce--; }
     };
@@ -640,9 +661,9 @@ function updateFx(dt) {
       f.t -= dt;
       if (f.t <= 0) {
         f.dead = true;
-        const list = query(f.x, f.y, f.r + 36);
+        const list = f.dmg > 0 ? query(f.x, f.y, f.r + 36) : [];
         const test = e => {
-          if (e.dead) return;
+          if (e.dead || !(f.dmg > 0)) return;
           const dx = e.x - f.x, dy = e.y - f.y, rr = f.r + e.r;
           if (dx * dx + dy * dy < rr * rr) { const d = Math.hypot(dx, dy) || 1; Core.src = f.src || null; hurt(e, f.dmg, dx / d * 260, dy / d * 260); Core.src = null; }
         };
@@ -677,9 +698,10 @@ function updateFx(dt) {
         const n = 10;
         for (let k = 0; k < n; k++) shootAt(f.x, f.y, k / n * TAU, 130, f.dmg * 0.35, f.col, 6);
       }
-    } else if (f.k === 'ring' || f.k === 'bolt' || f.k === 'beam' || f.k === 'pillar' || f.k === 'ghost' || f.k === 'laser') {
+    } else if (f.life !== undefined) {
       f.life -= dt;
       if (f.follow) { f.x = P.x; f.y = P.y; }
+      else if (f.follow2) { f.x = P.x; f.y = P.y - 3; }
       if (f.life <= 0) f.dead = true;
     }
   }
@@ -723,6 +745,12 @@ Game.makeOptions = function (n) {
   if (G.weapons.length < MAX_WEAPONS) for (const id of G.wpool) if (!G.weapons.some(w => w.id === id)) pool.push({ type: 'wn', id, lv: 1, wt: 0.9 });
   for (const id in G.passives) if (G.passives[id] < SF.PASSIVES[id].max) pool.push({ type: 'p', id, lv: G.passives[id] + 1, wt: 1 });
   if (passCount < MAX_PASSIVES) for (const id in SF.PASSIVES) if (!(id in G.passives)) pool.push({ type: 'pn', id, lv: 1, wt: 0.8 });
+  // 主动技能与普攻强化
+  const cb = G.cb;
+  if (cb) {
+    for (let i = 0; i < 2; i++) { const sk = cb.slots[i]; if (sk.lv < SF.SKILL_MAX) pool.push({ type: 'sk', id: sk.id, lv: sk.lv + 1, wt: 1.25 }); }
+    if (cb.basicLv < 5) pool.push({ type: 'ba', id: cb.wp, lv: cb.basicLv + 1, wt: 1.25 });
+  }
   const out = [];
   // 可进化时必定出现在选项中（不会因武器池变大而被淹没）
   const ev = pool.findIndex(o => o.type === 'evo');
@@ -751,6 +779,8 @@ Game.applyOption = function (o) {
     const cur = G.passives[o.id] || 0;
     if (cur < SF.PASSIVES[o.id].max && (cur > 0 || Object.keys(G.passives).length < MAX_PASSIVES)) { G.passives[o.id] = cur + 1; recalc(); }
   }
+  else if (o.type === 'sk') { const sk = G.cb.slots.find(x => x.id === o.id); if (sk && sk.lv < SF.SKILL_MAX) sk.lv++; }
+  else if (o.type === 'ba') { if (G.cb.basicLv < 5) G.cb.basicLv++; }
   else if (o.type === 'heal') healPlayer(G.p.maxHp * 0.4);
   else if (o.type === 'gold') { G.gold += Math.round(20 * G.stage.goldMul); popText(G.p.x, G.p.y - 30, '+金币', '#ffd24a', true); }
 };
@@ -802,12 +832,12 @@ Game.closeChest = function () {
 /* ------------------------- 主更新 ------------------------- */
 function updatePlayer(dt) {
   const P = G.p;
-  if (!SF.Feat.movePlayer(dt)) {
-    const v = SF.Input.vec(), sp = 150 * G.stats.move;
+  if (!SF.Combat.movePlayer(dt) && !SF.Feat.movePlayer(dt)) {
+    const hold = G.cb && G.cb.hold, v = SF.Input.vec(), sp = 150 * G.stats.move * (hold && G.cb.slots[hold.slot].id === 'lance' ? 0.6 : 1);
     P.vx = v[0] * sp; P.vy = v[1] * sp;
     P.x += P.vx * dt; P.y += P.vy * dt;
     P.moving = (v[0] !== 0 || v[1] !== 0);
-    if (Math.abs(v[0]) > 0.1) P.face = v[0] > 0 ? 1 : -1;
+    if (Math.abs(v[0]) > 0.1 && !(G.cb && G.cb.faceT > 0)) P.face = v[0] > 0 ? 1 : -1;
   }
   const tank = G.mount && G.mount.kind === 'tank';
   if (!G.mount || tank) SF.Map.collide(P, tank ? 24 : P.r, false);
@@ -821,7 +851,9 @@ Game.update = function (dt) {
   if (G.state !== 'play') return;
   if (G.pending > 0) { openLevelUp(); return; }
   if (G.chests > 0) { openChest(); return; }
+  if (G.hitstop > 0) { G.hitstop -= dt; return; }   // 顿帧：冻结模拟，画面照常渲染
   if (G.slowmo) dt *= 0.45;
+  if (G.slowT > 0) { G.slowT -= dt; dt *= 0.4; }
   if (G.endT !== undefined) {
     G.endT -= dt;
     if (G.endT <= 0) { finish(true); return; }
@@ -836,6 +868,8 @@ Game.update = function (dt) {
   for (let i = 0; i < G.weapons.length; i++) SF.WL.update(G.weapons[i], dt);
   SF.WL.world(dt);
   SF.Feat.update(dt);
+  SF.Combat.update(dt);
+  SF.Boss.update(dt);
   updateProj(dt);
   updateEnemies(dt);
   updateEProj(dt);

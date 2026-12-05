@@ -19,6 +19,7 @@
   <canvas id="cv"></canvas>
   <div id="touch"></div>
   <div id="joy"><b></b><i></i></div>
+  <div id="joy2"><b></b><i></i></div>
   <div id="vig"></div>
   <div id="hud">
     <div id="xpbar"><i></i><span id="lvl">Lv.1</span></div>
@@ -34,19 +35,22 @@
     <canvas id="mini" width="180" height="180"></canvas>
     <div id="zonetag"></div>
     <div id="chal"><div class="ct"></div><div class="pb"><i></i></div><div class="cr"><span class="tl"></span><span class="rw"></span></div></div>
+    <div id="cancel">✕ 取消</div>
+    <div id="bossintro"><b></b><span></span></div>
     <div id="acts">
       <button id="btn-mount" class="act mount" aria-label="操控"><img alt=""><span>操控</span></button>
       <button id="btn-i0" class="act item" aria-label="道具1"><img alt=""><i class="cd"></i><em></em></button>
       <button id="btn-i1" class="act item" aria-label="道具2"><img alt=""><i class="cd"></i><em></em></button>
-      <button id="btn-dash" class="act dash" aria-label="闪避冲刺"><img alt=""><i class="cd"></i><em></em></button>
-      <button id="btn-ult" class="act ult" aria-label="星陨天降"><img alt=""><i class="cd"></i><em></em></button>
+      <button id="btn-s0" class="act sk" aria-label="技能1"><img alt=""><i class="cd"></i><em></em><kbd>Q</kbd></button>
+      <button id="btn-s1" class="act sk" aria-label="技能2"><img alt=""><i class="cd"></i><em></em><kbd>E</kbd></button>
+      <button id="btn-dash" class="act dash" aria-label="闪避"><img alt=""><i class="cd"></i><em></em><kbd>空格</kbd></button>
+      <button id="btn-ult" class="act ult" aria-label="星陨"><img alt=""><i class="cd"></i><em></em><kbd>R</kbd></button>
     </div>
   </div>
   <div id="screens"></div>
   <div id="modal"></div>
   <div id="toasts"></div>
 </div>
-<div id="rotate">请竖屏游玩体验更佳 📱</div>
 <script src="js/util.js"></script>
 <script src="js/data.js"></script>
 <script src="js/audio.js"></script>
@@ -62,6 +66,8 @@
 <script src="js/map.js"></script>
 <script src="js/weapons.js"></script>
 <script src="js/features.js"></script>
+<script src="js/combat.js"></script>
+<script src="js/boss.js"></script>
 <script src="js/quests.js"></script>
 <script src="js/render.js"></script>
 <script src="js/ui.js"></script>

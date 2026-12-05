@@ -47,6 +47,7 @@ function axeUpd(p, dt) {
 
 function aimAngle() {
   const P = G.p;
+  if (P.aimOn) return P.aim;   // 手动瞄准时，方向型被动武器跟随玩家
   const t = C.nearest(1, 520);
   if (t.length) return Math.atan2(t[0].y - P.y, t[0].x - P.x);
   return null;

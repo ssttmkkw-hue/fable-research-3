@@ -58,7 +58,7 @@ function pickW(list) {
 F.start = function () {
   G.run = { kills: 0, dashes: 0, ults: 0, mapwKills: 0, elites: 0, chests: 0, evos: 0, gems: 0, chal: 0, dashHits: 0 };
   G.sk = {
-    dashCd: 0, dashMax: 4.5 * (1 - 0.08 * meta('dashm')),
+    dashCd: 0, dashMax: 2.6 * (1 - 0.08 * meta('dashm')),
     ultCd: 20, ultMax: 42 * (1 - 0.06 * meta('ultm')), ultT: 0, ultTick: 0
   };
   G.mapw = []; G.mapwT = 32; G.mount = null; G.near = null;
@@ -81,27 +81,21 @@ F.dash = function () {
   let dx = v[0], dy = v[1];
   const m = Math.hypot(dx, dy);
   if (m < 0.2) { dx = P.face; dy = 0; } else { dx /= m; dy /= m; }
-  P.dashT = 0.2; P.dvx = dx * 820; P.dvy = dy * 820; P.inv = Math.max(P.inv, 0.45);
+  if (m < 0.2 && G.cb && (P.aimOn || G.cb.faceT > 0)) { dx = Math.cos(P.aim); dy = Math.sin(P.aim); }
+  P.dashT = 0.2; P.dvx = dx * 760; P.dvy = dy * 760; P.inv = Math.max(P.inv, 0.34);
+  SF.Combat.onDodge();
   sk.dashCd = sk.dashMax; G.run.dashes++;
   A().sfx('dash');
   V().burst(P.x, P.y, '#9fe6ff', 10, 180, 0.35, 3, 'spark');
   return true;
 };
-F.ult = function () {
-  const sk = G.sk;
-  if (G.state !== 'play' || !sk || sk.ultCd > 0 || sk.ultT > 0) return false;
-  sk.ultT = 2.4; sk.ultTick = 0; sk.ultCd = sk.ultMax; G.run.ults++;
-  G.p.inv = Math.max(G.p.inv, 2.7);
-  G.flash = 0.45; G.shake = Math.max(G.shake, 6);
-  A().sfx('ult');
-  UI().banner('☄ 星陨天降！', 1600);
-  return true;
-};
+// 大招改为「星陨」：能量制、玩家指定落点（见 combat.js）；这里保留旧接口给机器人/快捷调用
+F.ult = function () { return SF.Combat.use(2); };
 function inView(e) { const c = SF.Map.camera(); return Math.abs(e.x - c[0]) < SF.view.hw + 20 && Math.abs(e.y - c[1]) < SF.view.hh + 20; }
 function updateSkills(dt) {
   const sk = G.sk, P = G.p;
   if (sk.dashCd > 0) sk.dashCd -= dt;
-  if (sk.ultT > 0) {
+  if (false) {
     sk.ultT -= dt; sk.ultTick -= dt;
     const dmg = 55 * G.stats.might * lvlScale() * (1 + 0.2 * meta('ultm'));
     if (sk.ultTick <= 0) {
@@ -123,7 +117,7 @@ function updateSkills(dt) {
       G.fx.push({ k: 'ring', x: P.x, y: P.y, r: 20, max: Math.hypot(SF.view.hw, SF.view.hh), life: 0.6, T: 0.6, col: '#ff8ae0', follow: true });
       G.flash = 0.8; G.shake = 14; A().sfx('explode');
     }
-  } else if (sk.ultCd > 0) sk.ultCd -= dt;
+  }
 }
 // 冲刺/驾驶时接管玩家移动，返回 true 表示已处理
 F.movePlayer = function (dt) {
@@ -134,7 +128,7 @@ F.movePlayer = function (dt) {
     P.ghostT -= dt;
     if (P.ghostT <= 0) { P.ghostT = 0.035; G.fx.push({ k: 'ghost', x: P.x, y: P.y, face: P.face, t: P.t, life: 0.28, T: 0.28 }); }
     C().src = 'dash';
-    const n = C().hitCircle(P.x, P.y, P.r + 16, 6, 0.6, 20 * G.stats.might * lvlScale() * (1 + 0.15 * meta('dashm')), 460);
+    const n = C().hitCircle(P.x, P.y, P.r + 14, 6, 0.6, 12 * G.stats.might * lvlScale() * (1 + 0.15 * meta('dashm')), 380);
     C().src = null;
     if (n) { G.run.dashHits += n; if (G.chal && G.chal.id === 'dash') G.chal.p += n; }
     return true;
@@ -390,6 +384,7 @@ function strongestEnemy() {
 function spawnElite(isChal) {
   const pt = C().ringPos(10);
   const e = C().spawnEnemy(strongestEnemy(), pt[0], pt[1], { elite: true });
+  G.fx.push({ k: 'ring', x: e.x, y: e.y, r: 10, max: 80, life: 0.5, T: 0.5, col: '#ffd24a' });
   if (isChal) e.chal = true;
   return e;
 }
@@ -404,7 +399,7 @@ function giveReward(id) {
   if (id === 'chest') G.chests++;
   else if (id === 'heal') { G.p.hp = Math.min(G.p.maxHp, G.p.hp + G.p.maxHp * 0.5); V().heal(); }
   else if (id === 'gold') G.gold += Math.round(40 * G.stage.goldMul * (1 + G.stats.greed));
-  else if (id === 'ult') G.sk.ultCd = 0;
+  else if (id === 'ult') SF.Combat.energy(100);
 }
 function doneChal() {
   const c = G.chal; G.hold = null;
@@ -463,7 +458,7 @@ F.onKill = function (e) {
   G.run.kills++;
   if (e.lastSrc === 'mapw') { G.run.mapwKills++; if (G.chal && G.chal.id === 'mapw' && !G.chal.done) G.chal.p++; }
   if (e.elite || e.boss) G.run.elites++;
-  if (G.sk.ultT <= 0 && G.sk.ultCd > 0) G.sk.ultCd = Math.max(0, G.sk.ultCd - 0.06);
+  /* 击杀充能已移入 Combat.onKill */
   const c = G.chal;
   if (c && !c.done) {
     if (c.id === 'kill') c.p++;

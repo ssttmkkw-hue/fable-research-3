@@ -132,7 +132,7 @@ Ter.build = function (stage, m) {
 const OBS = { tree: ['meadow', 0, 26], rock: ['meadow', 2, 20], drock: ['desert', 3, 20], pillar: ['desert', 1, 11], cactus: ['desert', 0, 13], crystal: ['frost', 1, 18], pine: ['frost', 0, 21], snowrock: ['frost', 2, 20], spire: ['lava', 0, 16], deadtree: ['lava', 1, 12],
   mangrove: ['swamp', 0, 26], shroom: ['swamp', 1, 20], stump: ['swamp', 2, 15], reeds: ['swamp', 3, 13], car: ['city', 0, 20], lamp: ['city', 1, 6], hydrant: ['city', 2, 14], junk: ['city', 3, 18],
   column: ['sky', 0, 11], ctree: ['sky', 1, 20], statue: ['sky', 2, 15], cloudbush: ['sky', 3, 17] };
-const WALL = { ruin: ['#a4a498', 24], sand: ['#dcc088', 26], ice: ['#cfeaff', 22], basalt: ['#4e3e46', 26], cliff: ['#a88052', 40], rotwood: ['#7a6040', 22], building: ['#5a6070', 58], building2: ['#6a6070', 30], marble: ['#ece8e0', 26] };
+const WALL = { ruin: ['#7d8078', 24], sand: ['#b89a68', 26], ice: ['#9cc4e0', 22], basalt: ['#4e3e46', 26], cliff: ['#8a6844', 40], rotwood: ['#6a5238', 22], building: ['#5a6070', 58], building2: ['#6a6070', 30], marble: ['#b8b4ac', 26] };
 Ter.WALL = WALL;
 function drawTree(p, r, seed, leafA, leafB, trunk) {
   const R = i => Pix.hash(i, seed, 3), tk = p.mat(trunk || '#6e4a2c', { tex: 0.14 }), la = p.mat(leafA, { tex: 0.16 }), lb = p.mat(leafB, { tex: 0.12 });
@@ -188,7 +188,7 @@ Ter.wall = function (s) {
 Ter.bridge = function (b) {
   const L = Math.round(b.len), W = Math.round(b.w), stone = b.k === 'lava' || b.k === 'void' || b.k === 'acid';
   return Spr.custom('bridge' + L + 'x' + W + (stone ? 's' : 'w'), () => {
-    const p = Pix.canvas(L + 2, W + 2, L + W), wd = p.mat(stone ? '#7a7684' : '#9a6a3c', { tex: 0.14 }), dk = p.mat(stone ? '#4a4654' : '#5e3c20', { tex: 0.1 });
+    const p = Pix.canvas(L + 2, W + 2, L + W), wd = p.mat(stone ? '#7a7684' : '#7e5a36', { tex: 0.14 }), dk = p.mat(stone ? '#4a4654' : '#5e3c20', { tex: 0.1 });
     p.ox = 1; p.oy = 1;
     p.rect(0, 0, L, W, wd, { n: [0, 0, 1] });
     for (let x = 0; x < L; x += 9) for (let y = 0; y < W; y++) p.dot(x, y, wd, 1);

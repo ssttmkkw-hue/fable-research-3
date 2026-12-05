@@ -69,7 +69,7 @@ void main() {
       vec4 n = texture(u_natlas, v_uv);
       col = vec4(mix(t.rgb * v_col.rgb, v_par.yzw, v_par.x), v_col.a);
       nrm = n.rgb * 2.0 - 1.0; nrm.x *= v_flip; nrm.xy = vec2(nrm.x * v_rs.x - nrm.y * v_rs.y, nrm.x * v_rs.y + nrm.y * v_rs.x);
-      em = max(n.a, v_par.x);
+      em = max(n.a, v_par.x * 0.55);
     }
   } else {
     vec2 px = v_loc * v_size * 0.5;  // 以中心为原点的像素坐标
@@ -192,16 +192,16 @@ void main() {
   vec4 a = texture(u_albedo, v_uv); vec3 n = texture(u_normal, v_uv).rgb * 2.0 - 1.0; vec3 l = texture(u_light, v_uv).rgb;
   float sun = max(dot(normalize(n), normalize(vec3(-0.5, -0.62, 0.6))), 0.0);
   l = l / (1.0 + 0.55 * max(l.r, max(l.g, l.b)));
-  vec3 lit = a.rgb * (u_amb + u_sun * sun + l);
-  o = vec4(mix(lit, a.rgb * (1.0 + 0.6 * max(l.r, max(l.g, l.b))), a.a), 1.0);
+  vec3 lit = min(a.rgb * (u_amb + u_sun * sun + l), vec3(0.97));
+  o = vec4(mix(lit, a.rgb * (1.0 + 0.6 * max(l.r, max(l.g, l.b))), a.a), a.a);   // alpha = 自发光强度，供泛光取样
 }`;
 const BLUR_FS = `#version 300 es
 precision mediump float;
 in vec2 v_uv; uniform sampler2D u_tex; uniform vec2 u_dir; uniform float u_thr; out vec4 o;
 void main() {
   vec3 s = vec3(0.0); float w[5] = float[5](0.227, 0.194, 0.122, 0.054, 0.016);
-  for (int i = -4; i <= 4; i++) { vec3 c = texture(u_tex, v_uv + u_dir * float(i)).rgb;
-    if (u_thr > 0.0) { float l = max(c.r, max(c.g, c.b)); c *= smoothstep(u_thr, u_thr + 0.25, l); }
+  for (int i = -4; i <= 4; i++) { vec4 t = texture(u_tex, v_uv + u_dir * float(i)); vec3 c = t.rgb;
+    if (u_thr > 0.0) { float l = max(c.r, max(c.g, c.b)); c *= smoothstep(u_thr, u_thr + 0.25, l) * mix(0.08, 1.0, clamp(t.a, 0.0, 1.0)); }   // 只让自发光与特效层发光，受光表面的高光不过曝
     s += c * w[abs(i)]; }
   o = vec4(s, 1.0);
 }`;
@@ -441,7 +441,7 @@ GLR.end = function () {
   const bw = Math.ceil(W / 2), bh = Math.ceil(H / 2);
   if (opt.bloom) {
     gl.disable(gl.BLEND); gl.viewport(0, 0, bw, bh);
-    gl.bindFramebuffer(gl.FRAMEBUFFER, fboB1); fsq(blurProg, [['u_tex', texS]]); gl.uniform2f(blurProg.u.u_dir, 1.2 / W, 0); gl.uniform1f(blurProg.u.u_thr, 0.72); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fboB1); fsq(blurProg, [['u_tex', texS]]); gl.uniform2f(blurProg.u.u_dir, 1.2 / W, 0); gl.uniform1f(blurProg.u.u_thr, 0.62); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     gl.bindFramebuffer(gl.FRAMEBUFFER, fboB2); fsq(blurProg, [['u_tex', texB1]]); gl.uniform2f(blurProg.u.u_dir, 0, 1.6 / bh); gl.uniform1f(blurProg.u.u_thr, 0); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     gl.bindFramebuffer(gl.FRAMEBUFFER, fboB1); fsq(blurProg, [['u_tex', texB2]]); gl.uniform2f(blurProg.u.u_dir, 1.6 / bw, 0); gl.uniform1f(blurProg.u.u_thr, 0); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   }

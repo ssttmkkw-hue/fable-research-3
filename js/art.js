@@ -296,7 +296,7 @@ shape('edrone', 4, 14, B(12, 26, 0), (p, s, c1, c2, f) => {
 // 装甲巨兽：正面厚甲，背部有发光核心（弱点）。r≈40
 shape('beast', 4, 8, B(15, 23, 1), (p, s, c1, c2, f, nf, st) => {
   const ph = f / 4 * TAU, bob = (f % 2) ? -0.5 * s : 0;
-  const hide = p.mat(c1, { tex: 0.12 }), dk = p.mat(Pix.shadeHex(c1, -0.32), { tex: 0.1 }), arm = p.mat('#8d97a8', { gloss: 0.18, tex: 0.05 }), armD = p.mat('#5d6678', { tex: 0.05 });
+  const hide = p.mat(c1, { tex: 0.12 }), dk = p.mat(Pix.shadeHex(c1, -0.32), { tex: 0.1 }), arm = p.mat('#66708a', { gloss: 0.1, tex: 0.06, contrast: 1.15 }), armD = p.mat('#3d4458', { tex: 0.05 }), trim = p.mat('#c9973a', { gloss: 0.15 });
   for (const [x, o] of [[-8, 0], [-4.5, Math.PI], [4, Math.PI], [7.5, 0]]) { p.cap(x * s, -6 * s, x * s + Math.sin(ph + o) * 1.8 * s, -1.2 * s - Math.max(0, Math.cos(ph + o)) * 1.4 * s, 2 * s, dk); p.rect((x - 2) * s + Math.sin(ph + o) * 1.8 * s, -1.6 * s, 4 * s, 1.6 * s, armD, { bev: 1 }); }
   p.next(); p.ball(-2 * s, -10.5 * s + bob, 11 * s, 7.6 * s, hide);
   // 背部核心（弱点）
@@ -306,7 +306,8 @@ shape('beast', 4, 8, B(15, 23, 1), (p, s, c1, c2, f, nf, st) => {
   for (let i = 0; i < 4; i++) p.poly([(-5.5 + i * 2.8) * s, -16.5 * s + bob, (-4.2 + i * 2.8) * s, -20.5 * s + bob, (-2.8 + i * 2.8) * s, -16.8 * s + bob], dk, { round: 0.4 });
   // 肩甲与头甲（正面护甲）
   p.next(); p.ball(4.5 * s, -12.5 * s + bob, 6 * s, 6.4 * s, arm); p.rect(1 * s, -9 * s + bob, 8 * s, 3 * s, armD, { bev: 1 });
-  for (const [x, y] of [[2.5, -17], [6.5, -16.5]]) p.dot(Math.round(x * s), Math.round(y * s + bob), p.mat('#e8eef6'), 5);
+  for (const [x, y] of [[2.5, -17], [6.5, -16.5], [0.5, -13]]) p.ball(x * s, y * s + bob, 0.9 * s, 0.9 * s, trim);
+  p.rect(1 * s, -9.4 * s + bob, 8 * s, 0.8 * s, trim);
   p.next(); p.ball(10 * s, -8.5 * s + bob, 5 * s, 5 * s, arm); p.rect(8 * s, -6 * s + bob, 6.5 * s, 3 * s, hide, { bev: 1 });
   p.poly([11 * s, -5 * s + bob, 15 * s, -10.5 * s + bob, 13.5 * s, -4 * s + bob], p.mat(BONE), { tone: 5 });
   p.poly([8.5 * s, -5 * s + bob, 11.5 * s, -9 * s + bob, 10.5 * s, -4 * s + bob], p.mat(BONE), { tone: 4 });

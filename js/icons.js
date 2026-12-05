@@ -351,4 +351,25 @@ Ic.url = function (key) { return cache[key] || (cache[key] = make(key)); };
 Ic.img = function (key, cls) { return `<img class="ico${cls ? ' ' + cls : ''}" src="${Ic.url(key)}" alt="">`; };
 Ic.weapon = (id, evo) => Ic.img((evo ? 'e:' : 'w:') + id);
 Ic.clear = function () { for (const k in cache) delete cache[k]; };
+
+/* ---------- 像素风技能图标（20×20 放大） ---------- */
+const SKC = {};
+SF.Icons.skill = function (id) {
+  if (SKC[id]) return SKC[id];
+  const N = 20, c = document.createElement('canvas'); c.width = c.height = N;
+  const g = c.getContext('2d');
+  const px = (x, y, col, w, h) => { g.fillStyle = col; g.fillRect(Math.round(x), Math.round(y), w || 1, h || 1); };
+  const line = (x0, y0, x1, y1, col, w) => { const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)) || 1; for (let i = 0; i <= n; i++) px(x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n, col, w || 1, w || 1); };
+  const disc = (cx, cy, r, col) => { for (let y = -r; y <= r; y++) for (let x = -r; x <= r; x++) if (x * x + y * y <= r * r + r * 0.4) px(cx + x, cy + y, col); };
+  if (id === 'lance') { line(3, 16, 15, 4, '#2a6a9a', 3); line(4, 15, 15, 4, '#8fe8ff', 2); line(11, 7, 16, 2, '#ffffff', 2); px(15, 2, '#fff2a0', 3, 3); line(2, 14, 5, 17, '#ffd86a', 1); px(1, 17, '#8fe8ff', 2, 2); }
+  else if (id === 'lunge') { line(2, 6, 9, 6, '#3a7ab0'); line(1, 10, 10, 10, '#5ab0e0'); line(3, 14, 9, 14, '#3a7ab0'); for (let i = 0; i < 6; i++) { px(11 + i, 5 + i, '#ffffff', 2, 1); px(11 + i, 15 - i, '#ffffff', 2, 1); } px(10, 9, '#9fe6ff', 8, 3); px(16, 9, '#ffffff', 3, 3); }
+  else if (id === 'well') { disc(10, 10, 8, '#3a1f6a'); disc(10, 10, 6, '#6a3ab0'); disc(10, 10, 4, '#2a1250'); disc(10, 10, 2, '#0a0418'); for (let i = 0; i < 14; i++) { const a = i * 0.55, r = 2 + i * 0.5; px(10 + Math.cos(a) * r, 10 + Math.sin(a) * r, i > 8 ? '#d8b0ff' : '#ffffff'); } }
+  else if (id === 'shatter') { for (let i = 0; i < 5; i++) { const a = -0.9 + i * 0.45; line(3, 10, 3 + Math.cos(a) * 14, 10 + Math.sin(a) * 14, i % 2 ? '#ffd86a' : '#ff9a3a', i === 2 ? 2 : 1); } disc(4, 10, 3, '#ffffff'); px(12, 4, '#dfe8f5', 2, 2); px(15, 9, '#dfe8f5', 2, 2); px(12, 15, '#dfe8f5', 2, 2); }
+  else if (id === 'aegis') { for (let y = 2; y < 18; y++) { const w = y < 10 ? 7 : Math.max(0, 7 - (y - 10) * 0.9); px(10 - w, y, '#b88a2a', w * 2, 1); if (w > 1.5) px(10 - w + 1, y, y < 9 ? '#ffe08a' : '#e0b040', w * 2 - 2, 1); } px(9, 5, '#ffffff', 2, 8); px(6, 8, '#ffffff', 8, 2); }
+  else if (id === 'starfall') { line(17, 1, 9, 9, '#ff6ad8', 3); line(18, 4, 12, 10, '#b03a9a', 2); line(14, 1, 8, 7, '#ffb0f0', 1); disc(7, 12, 5, '#ff8ae0'); disc(7, 12, 3, '#ffe0f8'); px(6, 11, '#ffffff', 2, 2); px(1, 18, '#ffd86a', 4, 1); px(11, 18, '#ffd86a', 4, 1); }
+  else if (id === 'dodge') { line(2, 15, 8, 15, '#3a7ab0'); line(1, 11, 7, 11, '#5ab0e0'); line(3, 7, 8, 7, '#3a7ab0'); disc(13, 5, 2, '#ffffff'); line(12, 8, 10, 13, '#9fe6ff', 2); line(10, 13, 14, 17, '#9fe6ff', 2); line(11, 13, 7, 16, '#9fe6ff', 2); line(12, 9, 16, 11, '#9fe6ff', 1); }
+  else if (id === 'basic') { line(4, 16, 14, 6, '#8a5a2c', 2); disc(15, 5, 3, '#8fe8ff'); px(14, 4, '#ffffff', 2, 2); px(2, 5, '#fff2a0', 1, 3); px(1, 6, '#fff2a0', 3, 1); px(8, 2, '#9fd8ff', 1, 3); px(7, 3, '#9fd8ff', 3, 1); }
+  else disc(10, 10, 6, '#ffffff');
+  return (SKC[id] = c.toDataURL());
+};
 })(window.SF = window.SF || {});

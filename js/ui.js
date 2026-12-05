@@ -32,12 +32,16 @@ UI.init = function () {
     el.addEventListener('click', e => e.stopPropagation());
     return el;
   };
-  hud.bDash = bind('btn-dash', () => SF.Feat.dash(), 'a:dash');
-  hud.bUlt = bind('btn-ult', () => SF.Feat.ult(), 'a:ult');
+  hud.bDash = bind('btn-dash', () => SF.Feat.dash());
+  hud.bDash.querySelector('img').src = SF.Icons.skill('dodge');
+  // 技能按钮：按住拖动瞄准，松手释放（见 input.js）
+  hud.bS = ['btn-s0', 'btn-s1', 'btn-ult'].map((id, i) => { const el = document.getElementById(id); SF.Input.bindSkill(el, i); el.addEventListener('click', e => e.stopPropagation()); el.addEventListener('pointerdown', () => SF.Audio.resume()); el._cd = el.querySelector('.cd'); el._em = el.querySelector('em'); el._img = el.querySelector('img'); return el; });
+  hud.bUlt = hud.bS[2];
+  hud.intro = $('#bossintro'); hud.introB = hud.intro.querySelector('b'); hud.introS = hud.intro.querySelector('span');
   hud.bMount = bind('btn-mount', () => SF.Feat.toggleMount());
   hud.bMountImg = hud.bMount.querySelector('img'); hud.bMountTx = hud.bMount.querySelector('span');
   hud.bI = [bind('btn-i0', () => SF.Feat.useItem(0)), bind('btn-i1', () => SF.Feat.useItem(1))];
-  for (const b of [hud.bDash, hud.bUlt].concat(hud.bI)) { b._cd = b.querySelector('.cd'); b._em = b.querySelector('em'); }
+  for (const b of [hud.bDash].concat(hud.bI)) { b._cd = b.querySelector('.cd'); b._em = b.querySelector('em'); }
 };
 
 function stars() {
@@ -88,7 +92,15 @@ const VIEWS = {
     h += '</div>';
     const c = SF.CHARS[focusChar], own = d.chars.includes(focusChar), W = SF.WEAPONS[c.start];
     h += `<div class="detail"><div class="t">${c.name} · ${c.title}</div>
-      <div class="s"><span class="wpn">${SF.Icons.weapon(c.start)}<span>初始武器：<b>${W.name}</b> — ${W.desc}<br>天赋：${c.perk}</span></span></div></div>`;
+      <div class="s"><span class="wpn">${SF.Icons.weapon(c.start)}<span>被动武器：<b>${W.name}</b> — ${W.desc}<br>天赋：${c.perk}</span></span></div>
+      <div class="s"><span class="wpn"><img class="ico px" src="${SF.Icons.skill('basic')}" alt=""><span>普攻：<b>${SF.BASIC[SF.heroWeapon(focusChar)].name}</b> — ${SF.BASIC[SF.heroWeapon(focusChar)].desc}</span></span></div></div>`;
+    const lo = SF.loadout(focusChar);
+    h += '<div class="sec-t">主动技能（任选 2 个；大招固定为「星陨」）</div>';
+    for (let sl = 0; sl < 2; sl++) {
+      h += `<div class="lo-row"><em>${sl ? 'E' : 'Q'}</em>`;
+      for (const id of SF.SKILL_IDS) h += `<button class="lo ${lo[sl] === id ? 'on' : ''} ${lo[1 - sl] === id ? 'dis' : ''}" data-act="lo" data-slot="${sl}" data-id="${id}"><img class="px" src="${SF.Icons.skill(id)}" alt=""><span>${SF.SKILLS[id].name}</span></button>`;
+      h += `</div><div class="lo-ds"><b>${SF.SKILLS[lo[sl]].tag}</b>　${SF.SKILLS[lo[sl]].desc}</div>`;
+    }
     const slots = 1 + (d.meta.belt || 0), eq = (d.equip || []).slice(0, slots);
     h += `<div class="sec-t">携带道具（${eq.filter(Boolean).length}/${slots}）${slots < 2 ? '　<span style="font-size:11px;letter-spacing:0">商店购买「道具腰带」解锁第 2 格</span>' : ''}</div><div class="itemrow">`;
     for (const id in SF.ITEMS) {
@@ -173,13 +185,17 @@ const VIEWS = {
   set() {
     const s = Save.data.set;
     const row = (k, t) => `<div class="set-row"><span>${t}</span><button class="sw ${s[k] ? 'on' : ''}" data-act="tog" data-k="${k}" aria-label="${t}"></button></div>`;
+    const seg = (k, t, list) => `<div class="set-row"><span>${t}</span><div class="seg">${list.map(o => `<button class="${s[k] === o[0] ? 'on' : ''}" data-act="seg" data-k="${k}" data-v="${o[0]}">${o[1]}</button>`).join('')}</div></div>`;
     const full = document.fullscreenEnabled || document.webkitFullscreenEnabled;
     return `<div class="screen">${bar('设置')}<div class="list">
-      ${row('sound', '🔊 音效')}${row('music', '🎵 背景音乐')}${row('vib', '📳 受伤震动')}${row('dmg', '💥 伤害数字')}${row('hq', '✨ 高清画质（耗电）')}
+      ${row('sound', '🔊 音效')}${row('music', '🎵 背景音乐')}${row('vib', '📳 受伤震动')}${row('dmg', '💥 伤害数字')}
+      ${seg('gfx', '✨ 画质', [['high', '高'], ['mid', '中'], ['low', '低']])}${row('gfxAuto', '⚙ 卡顿时自动降画质')}
+      ${seg('shake', '📷 镜头震动', [[1, '正常'], [0.5, '减弱'], [0, '关闭']])}${row('flash', '⚡ 全屏闪光与色散')}${row('hitstop', '⏱ 命中顿帧')}
+      ${row('autoFire', '🎯 自动普攻（关闭后需按住瞄准/鼠标左键）')}
       <div class="set-row"><span>🕹 摇杆模式</span><div class="seg"><button class="${s.joy === 'float' ? 'on' : ''}" data-act="joy" data-v="float">浮动</button><button class="${s.joy === 'fixed' ? 'on' : ''}" data-act="joy" data-v="fixed">固定</button></div></div>
       ${full ? '<button class="btn sec" data-act="fs">⛶ 切换全屏</button>' : ''}
       <button class="btn red" data-act="reset">🗑 重置存档</button>
-      <div class="ds" style="text-align:center;color:var(--dim);font-size:12px;margin-top:6px">星陨战记 v1.0 · 数据仅保存在本机浏览器</div>
+      <div class="ds" style="text-align:center;color:var(--dim);font-size:12px;margin-top:6px">星陨战记 · 精品化升级版 · 数据仅保存在本机浏览器</div>
     </div></div>`;
   }
 };
@@ -203,7 +219,7 @@ UI.onStart = function () {
   hud.timer.textContent = '00:00'; hud.bossbar.style.display = 'none';
   hud.cache = {};
   UI.refreshItems();
-  if (!Save.data.runs) UI.banner('👆 拖动屏幕移动，武器自动攻击\n右下角按钮释放技能', 3600);
+  if (!Save.data.runs) UI.banner(matchMedia('(hover: hover)').matches ? 'WASD 移动 · 鼠标瞄准 · Q/E 技能 · 空格闪避 · R 星陨' : '左手移动 · 右手拖动瞄准\n按住技能按钮拖动可指定方向', 4200);
   hud.chal.style.display = 'none'; c0 = {};
 };
 
@@ -278,6 +294,12 @@ function onClick(e) {
       const k = t.dataset.k; d.set[k] = !d.set[k]; Save.save(); click(); applySettings(); rer(); break;
     }
     case 'joy': click(); d.set.joy = t.dataset.v; Save.save(); rer(); break;
+    case 'seg': { click(); const v = t.dataset.v; d.set[t.dataset.k] = isNaN(+v) ? v : +v; Save.save(); applySettings(); rer(); break; }
+    case 'lo': {
+      click(); const sl = +t.dataset.slot, id = t.dataset.id, lo = SF.loadout(focusChar);
+      if (lo[1 - sl] === id) lo[1 - sl] = lo[sl];   // 选了另一格已有的技能：两格互换
+      lo[sl] = id; d.loadout = d.loadout || {}; d.loadout[focusChar] = lo; Save.save(); rer(); break;
+    }
     case 'fs': {
       const el = document.documentElement;
       try {
@@ -304,7 +326,7 @@ function onClick(e) {
 function applySettings() {
   const s = Save.data.set;
   SF.Audio.set(s.sound, s.music);
-  SF.Render.resize();
+  SF.Render.applyQuality(); SF.Render.resize();
 }
 UI.applySettings = applySettings;
 function confirmBox(title, text, yes) {
@@ -340,6 +362,14 @@ function optHtml(o, i) {
   } else if (o.type === 'p' || o.type === 'pn') {
     const P = SF.PASSIVES[o.id]; icon = I('p:' + o.id); name = P.name; desc = P.txt; cls = 'p';
     tag = o.type === 'pn' ? '<span class="lv new">NEW</span>' : `<span class="lv ${o.lv >= P.max ? 'max' : ''}">Lv.${o.lv - 1} → ${o.lv}${o.lv >= P.max ? ' MAX' : ''}</span>`;
+  } else if (o.type === 'sk') {
+    const K = SF.SKILLS[o.id]; icon = `<img class="ico px" src="${SF.Icons.skill(o.id)}" alt="">`; name = K.name; cls = 'w sk';
+    desc = `主动技能强化：伤害 +22%，冷却 -6%${o.lv === 3 && o.id === 'lance' ? '；蓄力时间缩短' : ''}<br><span style="color:#8fe8ff">${K.tag}</span>`;
+    tag = `<span class="lv ${o.lv >= SF.SKILL_MAX ? 'max' : ''}">Lv.${o.lv - 1} → ${o.lv}${o.lv >= SF.SKILL_MAX ? ' MAX' : ''}</span>`;
+  } else if (o.type === 'ba') {
+    const K = SF.BASIC[o.id]; icon = `<img class="ico px" src="${SF.Icons.skill('basic')}" alt="">`; name = '普攻 · ' + K.name; cls = 'w sk';
+    desc = '普攻伤害 +15%；' + ({ staff: o.lv === 3 || o.lv === 5 ? '额外多发射 1 枚星辉弹' : '星辉弹更强', sword: '斩击范围 +10%', bow: '箭矢穿透 +1', flask: '爆炸范围 +10%' }[o.id]);
+    tag = `<span class="lv ${o.lv >= 5 ? 'max' : ''}">Lv.${o.lv - 1} → ${o.lv}${o.lv >= 5 ? ' MAX' : ''}</span>`;
   } else if (o.type === 'heal') { icon = I('x:meat'); name = '美味烤肉'; desc = '回复 40% 最大生命'; }
   else { icon = I('x:coins'); name = '金币袋'; desc = '获得一笔金币'; }
   return `<button class="opt ${cls}" data-act="pick" data-i="${i}"><div class="ic">${icon}</div><div class="bd"><div class="nm">${name} ${tag}</div><div class="ds">${desc}</div></div></button>`;
@@ -392,7 +422,7 @@ UI.banner = function (text, ms) {
 };
 UI.toast = function (text) {
   const box = $('#toasts'), t = document.createElement('div');
-  while (box.children.length >= 3) box.firstChild.remove();
+  while (box.children.length >= 2) box.firstChild.remove();
   t.className = 'toast'; t.textContent = text; box.appendChild(t);
   setTimeout(() => t.remove(), 1900);
 };
@@ -438,8 +468,17 @@ function updateActs() {
   if (!sk) return;
   const dp = sk.dashCd > 0 ? Math.round(sk.dashCd / sk.dashMax * 50) / 50 : 0;
   setCd(hud.bDash, dp, sk.dashCd > 0 ? Math.ceil(sk.dashCd) : '', 'd');
-  const up = sk.ultT > 0 ? 1 : sk.ultCd > 0 ? Math.round(sk.ultCd / sk.ultMax * 50) / 50 : 0;
-  setCd(hud.bUlt, up, sk.ultT > 0 ? '' : sk.ultCd > 0 ? Math.ceil(sk.ultCd) : '', 'u');
+  const cb = G.cb;
+  if (cb) for (let i = 0; i < 3; i++) {
+    const s = cb.slots[i], b = hud.bS[i];
+    if (c0['sid' + i] !== s.id) { c0['sid' + i] = s.id; b._img.src = SF.Icons.skill(s.id); }
+    if (i === 2) setCd(b, Math.round((1 - cb.energy / 100) * 50) / 50, cb.energy >= 100 ? '' : Math.floor(cb.energy) + '%', 's2');
+    else setCd(b, s.cd > 0 ? Math.round(s.cd / s.max * 50) / 50 : 0, s.cd > 0 ? (s.cd < 1 ? s.cd.toFixed(1) : Math.ceil(s.cd)) : '', 's' + i);
+    const hold = !!(cb.hold && cb.hold.slot === i);
+    if (c0['sh' + i] !== hold) { c0['sh' + i] = hold; b.classList.toggle('aim', hold); }
+  }
+  const bi = G.bossIntro, bk = bi ? bi.name : '';
+  if (c0.bi !== bk) { c0.bi = bk; hud.intro.classList.toggle('on', !!bi); if (bi) { hud.introB.textContent = bi.name; hud.introS.textContent = bi.sub || ''; } }
   for (let i = 0; i < 2; i++) {
     const it = G.items && G.items[i], b = hud.bI[i];
     const key = it ? it.id : '';
@@ -463,7 +502,7 @@ function updateActs() {
   if (ch) {
     const pc = Math.min(100, ch.p / ch.n * 100).toFixed(0), tl = ch.done ? (ch.fail ? '失败' : '完成！') : Math.max(0, Math.ceil(ch.left)) + ' 秒';
     if (c0.cp !== pc) { c0.cp = pc; hud.chalP.style.width = pc + '%'; }
-    if (c0.ct !== tl) { c0.ct = tl; hud.chalTl.textContent = (ch.id === 'nohit' ? '' : Math.min(ch.p, ch.n) + '/' + ch.n + ' · ') + tl; }
+    if (c0.ct !== tl) { c0.ct = tl; hud.chalTl.textContent = (ch.id === 'nohit' ? '' : Math.floor(Math.min(ch.p, ch.n)) + '/' + ch.n + ' · ') + tl; }
   }
 }
 })(window.SF = window.SF || {});

@@ -344,3 +344,69 @@ button.link { color: #9fd8ff; font: 700 12px system-ui; text-decoration: underli
 .ichip.on { border-color: #6ad0ff; background: linear-gradient(180deg, rgba(30,74,106,.95), rgba(12,28,46,.95)); box-shadow: 0 0 12px rgba(106,208,255,.35); }
 .build.pool span { opacity: .45; }
 .build.pool span.got { opacity: 1; }
+
+/* =====================================================================
+ * 升级版：双摇杆、技能按钮、取消区、Boss 登场字幕
+ * ===================================================================== */
+#joy2 { position: absolute; left: 0; top: 0; z-index: 4; display: none; pointer-events: none; width: 0; height: 0; }
+#joy2 b { position: absolute; left: -50px; top: -50px; width: 100px; height: 100px; border-radius: 50%; border: 2px dashed rgba(143,232,255,.45); background: rgba(143,232,255,.05); }
+#joy2 i { position: absolute; left: -20px; top: -20px; width: 40px; height: 40px; border-radius: 50%; background: rgba(143,232,255,.4); border: 2px solid rgba(200,245,255,.8); }
+#acts { width: 280px !important; height: 180px !important; }
+.act { border-radius: 14px; border-width: 3px; background: linear-gradient(180deg, #2c2a4c, #151428); box-shadow: 0 4px 0 rgba(0,0,0,.45), 0 0 0 2px rgba(0,0,0,.5); }
+.act img { image-rendering: pixelated; inset: 14%; width: 72%; height: 72%; }
+.act .cd { border-radius: 10px; }
+.act kbd { position: absolute; left: 2px; top: 1px; font: 800 10px system-ui; color: rgba(255,255,255,.75); text-shadow: 0 1px 2px #000; display: none; pointer-events: none; }
+@media (hover: hover) and (pointer: fine) { .act kbd { display: block; } }
+.act.aim { border-color: #fff2a0 !important; transform: scale(1.08); box-shadow: 0 0 16px rgba(255,242,160,.8); }
+#btn-ult { right: 0; bottom: 0; width: 80px; height: 80px; border-color: rgba(255,140,220,.7); }
+#btn-ult .cd { background: linear-gradient(0deg, transparent calc((1 - var(--p, 0)) * 100%), rgba(6,6,16,.78) 0); }
+#btn-ult em { font-size: 14px; align-items: flex-end; padding-bottom: 6px; }
+#btn-dash { right: 90px; bottom: 0; width: 62px; height: 62px; border-color: rgba(127,216,255,.7); }
+#btn-s0 { right: 82px; bottom: 72px; width: 62px; height: 62px; border-color: rgba(143,232,255,.7); }
+#btn-s1 { right: 8px; bottom: 90px; width: 62px; height: 62px; border-color: rgba(255,216,106,.7); }
+.act.sk.ready { border-color: #ffffff; }
+#btn-i0 { right: 162px !important; bottom: 4px !important; }
+#btn-i1 { right: 218px !important; bottom: 4px !important; }
+.act.item { width: 46px; height: 46px; }
+#btn-mount { right: 156px; bottom: 76px; width: 62px; height: 62px; border-radius: 14px; }
+#cancel { position: absolute; left: 50%; top: calc(var(--safe-t) + 96px); transform: translateX(-50%); padding: 10px 22px; border-radius: 12px; font: 900 15px system-ui; color: #ffd0d0;
+  background: rgba(60,12,20,.82); border: 2px solid rgba(255,120,120,.7); display: none; pointer-events: none; z-index: 6; }
+#cancel.on { display: block; }
+#cancel.hot { background: rgba(200,30,50,.95); color: #fff; transform: translateX(-50%) scale(1.12); }
+#bossintro { position: absolute; left: 0; right: 0; top: 30%; text-align: center; pointer-events: none; opacity: 0; transform: scaleY(0); transition: opacity .25s, transform .25s; z-index: 5;
+  padding: 14px 0 12px; background: linear-gradient(90deg, transparent, rgba(8,6,18,.88) 20%, rgba(8,6,18,.88) 80%, transparent); border-top: 2px solid rgba(255,110,110,.7); border-bottom: 2px solid rgba(255,110,110,.7); }
+#bossintro.on { opacity: 1; transform: scaleY(1); }
+#bossintro b { display: block; font: 900 26px system-ui; letter-spacing: 4px; color: #ffe8e8; text-shadow: 0 2px 0 #7a1020, 0 0 18px rgba(255,80,80,.7); }
+#bossintro span { display: block; margin-top: 6px; font: 700 13px system-ui; color: #ffd86a; text-shadow: 0 1px 2px #000; }
+
+/* ---------- 升级版 HUD 布局：信息靠边，战场中央留空 ---------- */
+#bossbar { top: calc(var(--safe-t) + 54px) !important; left: 26% !important; right: 26% !important; }
+#bossbar em { font-size: 12px; letter-spacing: 1px; }
+#bossbar div { height: 10px; border-radius: 3px; border: 2px solid #1a0a10; box-shadow: 0 0 0 1px rgba(255,200,200,.5); }
+#zonetag { top: calc(var(--safe-t) + 96px) !important; }
+#toasts { top: calc(var(--safe-t) + 124px) !important; gap: 4px !important; }
+.toast { padding: 4px 12px !important; border-radius: 6px !important; font-size: 12px !important; background: rgba(10,12,30,.7) !important; }
+#banner { top: 22% !important; font-size: 20px !important; letter-spacing: 1px !important; text-shadow: 0 2px 0 #000, 0 0 12px rgba(0,0,0,.9) !important; }
+#hpbar { border-radius: 4px !important; border: 2px solid #12091a !important; box-shadow: 0 0 0 1px rgba(255,255,255,.35); height: 18px !important; }
+#hpbar span { line-height: 16px !important; }
+#xpbar { height: 10px !important; }
+#xpbar span { line-height: 10px !important; font-size: 10px !important; top: 12px !important; right: 58px !important; }
+#items span { border-radius: 4px !important; }
+#chal { top: calc(var(--safe-t) + 104px) !important; border-radius: 6px !important; }
+#mini { border-radius: 6px !important; image-rendering: pixelated; }
+@media (max-width: 560px) { #bossbar { left: 8% !important; right: 8% !important; top: calc(var(--safe-t) + 100px) !important; } #zonetag { top: calc(var(--safe-t) + 140px) !important; } #toasts { top: calc(var(--safe-t) + 168px) !important; } #chal { top: calc(var(--safe-t) + 206px) !important; } }
+#toasts { left: auto !important; right: 8px !important; top: calc(var(--safe-t) + 168px) !important; align-items: flex-end !important; }
+#xpbar span { right: auto !important; left: min(calc(36% + 22px), 236px) !important; top: 14px !important; }
+.px { image-rendering: pixelated; }
+.opt .ic img.px { width: 44px; height: 44px; }
+.opt.sk { border-color: rgba(143,232,255,.7) !important; }
+.detail .wpn img.px { width: 40px; height: 40px; margin: 2px; flex: none; }
+.lo-row { display: flex; gap: 6px; align-items: center; margin: 6px 0 2px; }
+.lo-row em { width: 20px; font: 900 13px system-ui; font-style: normal; color: #8fe8ff; text-align: center; flex: none; }
+.lo { flex: 1; min-width: 0; padding: 5px 2px 4px; border-radius: 8px; background: rgba(20,22,48,.8); border: 2px solid rgba(255,255,255,.18); color: #cfd4ee; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.lo img { width: 30px; height: 30px; }
+.lo span { font: 700 10px system-ui; white-space: nowrap; }
+.lo.on { border-color: #ffd86a; background: rgba(70,56,20,.85); color: #fff; }
+.lo.dis { opacity: .45; }
+.lo-ds { font: 500 12px/1.45 system-ui; color: var(--dim); margin: 0 0 4px 26px; }
+.lo-ds b { color: #8fe8ff; }

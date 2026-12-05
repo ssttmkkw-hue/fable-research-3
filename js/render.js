@@ -133,10 +133,12 @@ const FLYS = { bat: 1, ghost: 1, edrone: 1, engine: 1, lich: 1, wyvern: 1, demon
 // 敌人当前帧
 function enemyFrame(e) {
   const d = e.def;
+  if (e.art) { const b = Art.get(e.art); return Spr.art(b, ((e.t * (b.fps || 1)) | 0) % b.nf); }
   if (Art.SHAPES[d.shape]) {
     let b;
     if (e.elite && !e.boss) { const k = 'E' + d.id; b = Art.enemy(R._ed[k] || (R._ed[k] = Object.assign({}, d, { id: d.id + '_E', r: Math.round(d.r * 1.3) }))); }
     else b = Art.enemy(d, e.look || '');
+    if (e.art) b = Art.get(e.art) || b;
     const moving = !(e.stun > 0) && !(G.freezeT > 0) && !e.still;
     return Spr.art(b, moving ? ((e.t * b.fps) | 0) % b.nf : 0);
   }
@@ -179,7 +181,7 @@ R.draw = function () {
   const lx = (P.aimOn ? Math.cos(P.aim) : 0) * 18, ly = (P.aimOn ? Math.sin(P.aim) : 0) * 12;
   look[0] += (lx - look[0]) * Math.min(1, rdt * 3); look[1] += (ly - look[1]) * Math.min(1, rdt * 3);
   const kick = G.kick || (G.kick = [0, 0]); kick[0] *= Math.max(0, 1 - rdt * 14); kick[1] *= Math.max(0, 1 - rdt * 14);
-  const cx = cam[0] + look[0] + kick[0], cy = cam[1] + look[1] + kick[1];
+  const cx = cam[0] + look[0] + kick[0], cy = cam[1] + look[1] + kick[1]; R.cam = [cx, cy];
   GL.begin(cx, cy);
   const env = GL.env; env.time = now;
   const vis = GL.visible;
@@ -258,7 +260,7 @@ R.draw = function () {
   for (const d of G.decals) {
     if (!vis(d.x, d.y, d.r)) continue;
     const a = Math.min(1, d.life / 1.2);
-    if (d.k === 'scorch') { GL.ring(L.DECAL, d.x, d.y, d.r, f4(0.05, 0.03, 0.05, 0.3 * a), 0, 0, 1, 1); GL.ring(L.DECAL, d.x, d.y, d.r * 0.5, f4(0.03, 0.02, 0.03, 0.3 * a), 0, 0, 1, 1); }
+    if (d.k === 'scorch') { for (let i = 0; i < 5; i++) { const an = d.rot + i * 2.4, rr = d.r * (i ? 0.34 : 0); GL.ring(L.DECAL, d.x + Math.cos(an) * rr, d.y + Math.sin(an) * rr * 0.7, d.r * (i ? 0.3 + 0.08 * (i % 3) : 0.5), f4(0.06, 0.04, 0.05, (i ? 0.2 : 0.3) * a), 0, 0, 1, 1); } }
     else if (d.k === 'frost') { GL.ring(L.DECAL, d.x, d.y, d.r, f4(0.8, 0.94, 1, 0.5 * a), 0, 1, 0.6, 1); }
     else { const c = rgb(d.col); GL.ring(L.DECAL, d.x, d.y, d.r * 0.8, f4(c[0] * 0.5, c[1] * 0.5, c[2] * 0.5, 0.5 * a), 0, 0, 1, 0.8); GL.ring(L.DECAL, d.x + d.r * 0.5 * Math.cos(d.rot), d.y + d.r * 0.4 * Math.sin(d.rot), d.r * 0.35, f4(c[0] * 0.5, c[1] * 0.5, c[2] * 0.5, 0.5 * a), 0, 0, 1, 0); }
   }
@@ -392,7 +394,7 @@ R.draw = function () {
   for (let i = 0; i < G.enemies.length; i++) {
     const e = G.enemies[i];
     if (e.dead || !vis(e.x, e.y, e.r * 2.6 + 30)) continue;
-    const fr = enemyFrame(e), art = !!Art.SHAPES[e.def.shape], fly = FLYS[e.def.shape];
+    const fr = enemyFrame(e), art = !!Art.SHAPES[e.def.shape] || !!e.art, fly = FLYS[e.def.shape];
     const fy = art ? e.y + e.r * 0.85 : e.y, flip = e.face < 0;
     let tint = null, sq = 1;
     if (e.slowT > 0) tint = [0.62, 0.82, 1.25, 1];
@@ -400,13 +402,13 @@ R.draw = function () {
     if (e.vuln > 0) tint = [1.25, 0.8, 1.3, 1];
     if (e.ai === 'charger' && e.st === 1) sq = 1 + 0.12 * Math.sin(now * 40);
     if (e.windup > 0) sq = 1 + 0.1 * Math.sin(now * 36);
-    const fl = e.flash > 0 ? Math.min(1, e.flash / 0.09) : 0, hop = e.hop || 0;
+    const fl = e.flash > 0 ? Math.min(1, e.flash / 0.09) * (e.boss ? 0.3 : e.static ? 0.5 : 0.8) : 0, hop = e.hop || 0;
     GL.sprite(L.SPRITE, fr, e.x, fy - hop, { flip, tint, flash: fl, flashCol: e.flashCol, sx: (art ? 1 : (e.sc || 1)) * sq, sy: (art ? 1 : (e.sc || 1)) / sq, sortY: (art ? fy : e.y + e.r) });
     if (fly || !art) blob(e.x, e.y + e.r * (art ? 0.9 : 0.8), e.r * 0.8, e.r * 0.3); else if (e.r >= 16) shadowOf(fr, e.x, fy, flip, 0.4); else blob(e.x + 2, fy, e.r * 0.85, e.r * 0.32);
     if (e.elite && !e.boss) { GL.ring(L.GLOW, e.x, e.y + e.r * 0.8, e.r * 1.3, c4('#ffcf3a', 0.55 + 0.25 * Math.sin(now * 5 + e.id)), 0, 1, 0, 0); light(e.x, e.y, e.r * 3, '#ffcf3a', 0.5, 22); bar(e.x, e.y - e.r * 1.9 - 6, Math.round(e.r * 1.6), e.hp / e.maxHp, c4('#ffd24a', 1)); }
     if (e.shield > 0) { GL.ring(L.ADD, e.x, e.y - e.r * 0.2, e.r * 1.5, c4('#7fd8ff', 0.6 + 0.2 * Math.sin(now * 8)), 0, 1, 0.14, 1); bar(e.x, e.y - e.r * 1.9 - 10, Math.round(e.r * 1.6), e.shield / e.shieldMax, c4('#7fd8ff', 1)); }
     if (e.cast > 0) { bar(e.x, e.y - e.r * 2.1 - 12, Math.round(e.r * 2), 1 - e.cast / e.castT, c4('#ff9a3a', 1), 3); text(L.TOP, '!', e.x, e.y - e.r * 2.1 - 22, 1, 1); }
-    if (e.weakOpen > 0 || e.look === 'open') { const wx = e.x + (e.wx || 0) * (flip ? -1 : 1), wy = e.y + (e.wy || 0); GL.ring(L.ADD, wx, wy, 9 + 3 * Math.sin(now * 10), c4(e.def.c2, 0.9), 0, 1, 0, 0); light(wx, wy, 70, e.def.c2, 1.1, 20); }
+    if (e.weakOpen > 0 || e.look === 'open') { const wx = e.x + (e.wx || 0) * (flip ? -1 : 1), wy = e.y + (e.wy || 0); GL.ring(L.ADD, wx, wy, 9 + 3 * Math.sin(now * 10), c4(e.def.c2, 0.9), 0, 1, 0, 0); GL.ring(L.ADD, wx, wy, 16 + 5 * Math.sin(now * 10), c4(e.def.c2, 0.45), 0, 1, 0, 0); light(wx, wy, 60, e.def.c2, 0.55, 20); }
     if (e.boss && e.glow !== false) light(e.x, e.y - e.r * 0.3, e.r * 2.6, e.def.c2, 0.45, 40);
     if (e.stun > 0 && !(G.freezeT > 0) && e.r >= 14) for (let k = 0; k < 3; k++) { const an = now * 6 + k * 2.1; GL.rect(L.TOP, e.x + Math.cos(an) * e.r * 0.7 - 1, e.y - e.r * 1.7 + Math.sin(an) * 3, 2, 2, c4('#ffe84a', 1)); }
     if (e.bounty) { GL.sprite(L.TOP, Spr.named('pk:coin', 0), e.x, e.y - e.r * 2 - 4 + Math.sin(now * 5) * 2); }
@@ -501,7 +503,7 @@ R.draw = function () {
     if (k === 'ring') { const a = f.life / f.T, r = f.r + (f.max - f.r) * (1 - a); if (!vis(f.x, f.y, r)) continue; GL.ring(L.ADD, f.x, f.y, r, c4(f.col || '#ffffff', a), 0, Math.max(1, 3 * a), 0, 0); if (r > 30) GL.ring(L.ADD, f.x, f.y, r * 0.9, c4(f.col || '#ffffff', a * 0.4), 0, 1, 0, 0); }
     else if (k === 'nova') { if (!vis(f.x, f.y, f.r + 10)) continue; const a = 1 - f.r / f.max; GL.ring(L.ADD, f.x, f.y, f.r, c4(f.col || '#8fdcff', 0.5 + 0.5 * a), 0.8, 3, 0.25 * a, 1); light(f.x, f.y, f.r * 1.5 + 30, f.col || '#8fdcff', 0.9 * a + 0.2, 24); }
     else if (k === 'bolt') { const a = f.life / f.T; for (let i = 0; i + 3 < f.pts.length; i += 2) drawBolt(f.pts[i], f.pts[i + 1], f.pts[i + 2], f.pts[i + 3], f.col, (f.seed | 0) + i + ((now * 20) | 0), 2, a); if (a > 0.5) for (let i = 2; i + 1 < f.pts.length; i += 2) light(f.pts[i], f.pts[i + 1], 64, f.col, 1.1 * a, 18); }
-    else if (k === 'beam') { const a = f.life / f.T, col = f.evo ? '#ffffff' : '#ffe08a'; GL.capsule(L.ADD, f.x0, f.y0, f.x1, f.y1, f.w * (0.2 + 0.3 * a), c4(col, 0.85 * a), 0.5, 1, 0); GL.capsule(L.ADD, f.x0, f.y0, f.x1, f.y1, f.w * 0.9 * a, c4('#ffb02a', 0.22 * a), 0, 1, 0); for (let i = 0; i <= 4; i++) light(f.x0 + (f.x1 - f.x0) * i / 4, f.y0 + (f.y1 - f.y0) * i / 4, 60, '#ffe08a', 0.55 * a, 22); }
+    else if (k === 'beam') { const a = f.life / f.T, col = f.evo ? '#ffffff' : '#ffe08a'; const bw = Math.min(14, f.w * 0.3); GL.capsule(L.ADD, f.x0, f.y0, f.x1, f.y1, bw * (0.4 + 0.6 * a), c4(f.evo ? '#ffe8b0' : '#ffd070', 0.7 * a), 0.35, 1, 0); GL.capsule(L.ADD, f.x0, f.y0, f.x1, f.y1, Math.min(34, f.w * 0.8) * a, c4('#ff9a2a', 0.12 * a), 0, 1, 0); for (let i = 0; i <= 3; i++) light(f.x0 + (f.x1 - f.x0) * i / 3, f.y0 + (f.y1 - f.y0) * i / 3, 50, '#ffe08a', 0.35 * a, 22); }
     else if (k === 'laser') { const a = f.life / f.T; GL.capsule(L.ADD, f.x0, f.y0, f.x1, f.y1, 2, c4(f.col, a), 0.5, 1, 0); light(f.x1, f.y1, 30, f.col, a, 12); }
     else if (k === 'pillar') { const a = f.life / f.T; if (!vis(f.x, f.y, 140)) continue; GL.capsule(L.ADD, f.x, f.y - 130, f.x, f.y, 12 * a + 2, c4('#fff2a0', 0.75 * a), 0.4, 1, 0); GL.ring(L.ADD, f.x, f.y, 18 * (1.4 - a), c4('#ffd86a', a), 0, 1, 0, 0); light(f.x, f.y - 10, 130, '#ffd86a', 1.2 * a, 30); }
     else if (k === 'ghost') { const b = Art.hero(G.chId, true); GL.sprite(L.FX, Spr.art(b, ((f.t * b.fps) | 0) % b.nf), f.x, f.y + 12, { flip: f.face < 0, sil: [0.55, 0.9, 1, 0.5 * f.life / f.T] }); }
@@ -511,7 +513,13 @@ R.draw = function () {
     else if (k === 'slash') { const a = f.life / f.T; GL.slash(L.ADD, f.x, f.y, f.r, f.ang, f.half, f.thick || 0.42, f.dir > 0 ? 1 - a : a, c4(f.col || '#ffffff', 0.4 + 0.6 * a)); if (a > 0.4) light(f.x + Math.cos(f.ang) * f.r * 0.6, f.y + Math.sin(f.ang) * f.r * 0.6, f.r * 1.4, f.col || '#ffffff', 0.9 * a, 18); }
     else if (k === 'cone') { const a = f.life / f.T; GL.sector(L.ADD, f.x, f.y, f.r * (1.15 - 0.4 * a), f.ang, f.half, c4(f.col || '#ffffff', a), 3 * a + 1, 0.3 * a, 0); light(f.x + Math.cos(f.ang) * f.r * 0.5, f.y + Math.sin(f.ang) * f.r * 0.5, f.r * 1.3, f.col || '#ffffff', 1.2 * a, 20); }
     else if (k === 'line') { const a = f.life / f.T; GL.capsule(L.ADD, f.x0, f.y0, f.x1, f.y1, f.w * a, c4(f.col || '#ffffff', a), 0.5, 1, 0); }
-    else if (k === 'well') { const q = f.life / f.T, r = f.r; GL.ring(L.DECAL, f.x, f.y, r, f4(0.04, 0, 0.1, 0.55), 0, 0, 1, 0.8); for (let i = 0; i < 5; i++) GL.sector(L.GLOW, f.x, f.y, r * (0.25 + i * 0.18), -now * (6 - i) + i * 1.3, 1.2, c4(f.col || '#b07aff', 0.85), 2, 0, 0); GL.ring(L.ADD, f.x, f.y, 6 + 2 * Math.sin(now * 20), f4(1, 1, 1, 0.9), 0, 0, 1, 0); GL.ring(L.GLOW, f.x, f.y, r, c4(f.col || '#b07aff', 0.6), 0, 1, 0, 0); light(f.x, f.y, r * 2, f.col || '#b07aff', 1, 24); if (q < 0.15) GL.ring(L.ADD, f.x, f.y, r * (q / 0.15), f4(1, 1, 1, 0.8), 0, 2, 0, 0); }
+    else if (k === 'well') { const q = f.life / f.T, r = f.r, c = f.col || '#b07aff';
+      GL.ring(L.DECAL, f.x, f.y, r, f4(0.22, 0.08, 0.42, 0.26), 0, 0, 1, 1);
+      for (let i = 0; i < 3; i++) { const ph = (now * 1.3 + i / 3) % 1; GL.ring(L.GLOW, f.x, f.y, r * (1 - ph * 0.92), c4(c, 0.25 + 0.55 * ph), 0, 1, 0, 0); }
+      for (let i = 0; i < 8; i++) { const ph = (now * 0.9 + i * 0.37) % 1, an = i * 0.785 + now * 3 + ph * 2.5, rr = r * (1 - ph); GL.rect(L.ADD, f.x + Math.cos(an) * rr - 1, f.y + Math.sin(an) * rr * 0.9 - 1, 2, 2, c4('#e8d0ff', 0.4 + 0.6 * ph)); }
+      GL.ring(L.FX, f.x, f.y, 7, f4(0.04, 0, 0.1, 1), 0, 0, 1, 0); GL.ring(L.ADD, f.x, f.y, 9 + Math.sin(now * 20), c4(c, 0.9), 0, 1, 0, 0);
+      GL.ring(L.GLOW, f.x, f.y, r, c4(c, 0.55), 0, 1, 0, 0); light(f.x, f.y, r * 1.7, c, 0.8, 24);
+      if (q < 0.15) GL.ring(L.ADD, f.x, f.y, r * (q / 0.15), f4(1, 1, 1, 0.8), 0, 2, 0, 0); }
     else if (k === 'afterimg') { GL.sprite(L.FX, f.fr, f.x, f.y, { flip: f.flip, sil: [f.c[0], f.c[1], f.c[2], 0.5 * f.life / f.T] }); }
   }
 
@@ -558,7 +566,7 @@ R.draw = function () {
   env.shake[0] = sk ? (Math.random() - 0.5) * 2 * sk : 0; env.shake[1] = sk ? (Math.random() - 0.5) * 2 * sk : 0;
   env.flash = Math.max(0, Math.min(0.85, G.flash * 0.7)) * R.fxScale;
   env.hurt = Math.max(0, G.hurtFlash || 0) + (P.hp / P.maxHp < 0.3 ? 0.25 + 0.15 * Math.sin(now * 5) : 0);
-  const ult = G.sk && G.sk.ultT > 0;
+  const ult = G.cb && G.cb.falls.length > 0;
   env.tint[0] = ult ? 0.5 : G.frenzy ? 0.5 : 0; env.tint[1] = 0.05; env.tint[2] = ult ? 0.4 : 0.05; env.tint[3] = ult ? 0.14 : G.frenzy ? 0.06 : 0;
   env.sat = G.freezeT > 0 ? 0.35 : G.hitstopSat || 1; env.chroma = (G.chroma || 0) * R.fxScale;
   env.bloom = 0.75; env.vig = 0.42;
