@@ -1,0 +1,62 @@
+{
+ "policy": "skilled",
+ "stage": "meadow",
+ "char": "yuki",
+ "seed": "11",
+ "build": "control",
+ "vp": "1280x720",
+ "result": {
+  "state": "over",
+  "time": 510.4,
+  "kills": 1959,
+  "level": 25,
+  "hp": 88,
+  "maxHp": 100,
+  "enemies": 0,
+  "victory": true,
+  "bossKills": 3,
+  "weapons": "nova8*,poison8,beam6,axe4,vortex6,summon3",
+  "skills": "well5,shatter5,starfall1,basic5",
+  "dmgTaken": 487,
+  "share": {
+   "basic": 0.21,
+   "skill": 0.26,
+   "weapon": 0.51
+  },
+  "casts": 67,
+  "dodges": 59,
+  "perfect": 7,
+  "breaks": 21,
+  "interrupts": 5,
+  "bosses": [
+   {
+    "id": "b_beast",
+    "t0": 130,
+    "hp0": 100,
+    "taken0": 12,
+    "t1": 164.9,
+    "dur": 34.9,
+    "taken": 11
+   },
+   {
+    "id": "b_engine",
+    "t0": 275,
+    "hp0": 100,
+    "taken0": 30,
+    "t1": 373.7,
+    "dur": 98.7,
+    "taken": 169
+   },
+   {
+    "id": "b_treant",
+    "t0": 420,
+    "hp0": 100,
+    "taken0": 272,
+    "t1": 508,
+    "dur": 88,
+    "taken": 215
+   }
+  ]
+ },
+ "errors": []
+}

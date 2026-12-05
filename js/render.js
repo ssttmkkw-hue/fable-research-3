@@ -309,7 +309,7 @@ R.draw = function () {
     if (!vis(z.x, z.y, z.r)) continue;
     const col = z.evo ? '#9a5aff' : '#5ac83a', lit = z.evo ? '#e0b0ff' : '#c8ff8a';
     const grow = Math.min(1, (z.T - z.t) / 0.18), a = Math.min(1, z.t / 0.45), r = z.r * (0.4 + 0.6 * grow);
-    GL.ring(L.GLOW, z.x, z.y, r, c4(col, 0.55 * a), 0, 1, 0.75, 0.9);
+    GL.ring(L.DECAL, z.x, z.y, r, c4(col, 0.4 * a), 0, 1, 0.5, 1);
     for (let i = 0; i < 5; i++) { const ph = (now * 0.9 + i * 0.37 + z.ph) % 1, ang = z.ph * 7 + i * 2.3, rr = z.r * 0.65 * ((i * 0.29 + 0.2) % 1); GL.ring(L.GLOW, z.x + Math.cos(ang) * rr, z.y + Math.sin(ang) * rr, 1.5 + ph * 4, c4(lit, a * (1 - ph)), 0, 1, 0, 0); }
     light(z.x, z.y, z.r * 1.5, col, 0.45 * a, 16);
   }
@@ -330,8 +330,8 @@ R.draw = function () {
   for (const t of G.tele || []) {
     const a = 1 - t.t / t.T, col = t.col || WARN, bl = 0.6 + 0.35 * Math.abs(Math.sin(now * 12));
     if (t.k === 'circle') { GL.ring(L.GLOW, t.x, t.y, t.r, c4(col, bl), 0, 2, 0.18, 1); GL.ring(L.GLOW, t.x, t.y, t.r * (0.1 + 0.9 * a), c4(col, 0.45), 0, 0, 1, 0.6); }
-    else if (t.k === 'line') GL.capsule(L.GLOW, t.x, t.y, t.x2, t.y2, t.w, c4(col, bl), 0, 0.3, Math.max(0.02, a));
-    else if (t.k === 'cone') GL.sector(L.GLOW, t.x, t.y, t.r, t.ang, t.half, c4(col, bl), 2, 0.3, Math.max(0.02, a));
+    else if (t.k === 'line') GL.capsule(L.GLOW, t.x, t.y, t.x2, t.y2, t.w, c4(col, bl), 0, 0.2, Math.max(0.02, a));
+    else if (t.k === 'cone') GL.sector(L.GLOW, t.x, t.y, t.r, t.ang, t.half, c4(col, bl), 2, 0.15, Math.max(0.02, a));
   }
   for (const e of G.enemies) {
     if (e.dead || !(e.bst === 'tele' || (e.ai === 'charger' && e.st === 1))) continue;
@@ -558,6 +558,7 @@ R.draw = function () {
   };
   for (const mw of G.mapw || []) if (!mw.mounted) edge(mw.x, mw.y, '#ffd86a');
   for (const e of G.bigs) if (!e.dead && (e.boss || e.elite)) edge(e.x, e.y, e.boss ? '#ff3a4a' : '#ffb04a');
+  if (G.bossRef && G.bossRef.pyl) for (const q of G.bossRef.pyl) if (!q.dead) edge(q.x, q.y, '#7ae8ff');   // 电塔在屏幕外时指路
   for (const p of G.picks) if (p.k === 'chest') edge(p.x, p.y, '#ffd24a');
   for (const o of G.objs || []) if (!o.dead && o.edge) edge(o.x, o.y, o.edge);
 

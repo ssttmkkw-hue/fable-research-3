@@ -29,6 +29,7 @@ const TAG = process.env.TAG || `${policy}-${stage}-${char}-s${seedArg}`;
     SF.Save.data.set.sound = false; SF.Save.data.set.music = false; SF.Audio.set(false, false);
     if (lo.length === 2) { SF.Save.data.loadout = SF.Save.data.loadout || {}; SF.Save.data.loadout[char] = lo; }
     SF.Save.save = () => {};   // 测试不落盘
+    SF.frozen = true;          // 冻结实时循环：只由本脚本步进，截图等待不会让游戏空跑
     SF.Game.start(stage, char);
     if (boss) { // 调试：BOSS=b_beast@5 直接在指定时刻刷 Boss；LV=12 先给若干级
       const [id, t] = boss.split('@');
@@ -114,7 +115,9 @@ const TAG = process.env.TAG || `${policy}-${stage}-${char}-s${seedArg}`;
               if (tgt.boss && (tgt.look === 'open' || tgt.stun > 0)) { fx *= 0.3; fy *= 0.3; }
             }
           }
-          if (danger < 0.6 && !inTele) { fx += gx * 1.2 + tx * 1.5; fy += gy * 1.2 + ty * 1.5; } else { fx += tx * 0.9; fy += ty * 0.9; }
+          // Boss 在屏幕外时（红色边缘指示）优先赶回战场，真人也会这么做
+          const bossFar = boss && Math.hypot(boss.x - P.x, boss.y - P.y) > 380 ? 2.6 : 0;
+          if (danger < 0.6 && !inTele) { fx += gx * 1.2 + tx * 1.5; fy += gy * 1.2 + ty * 1.5; } else { fx += tx * (0.9 + bossFar); fy += ty * (0.9 + bossFar); }
           const m = Math.hypot(fx, fy);
           if (m > 0.05) { In.ax = fx / m; In.ay = fy / m; } else { In.ax = 0; In.ay = 0; }
           if (smart) {
@@ -159,7 +162,7 @@ const TAG = process.env.TAG || `${policy}-${stage}-${char}-s${seedArg}`;
     log.push(r);
     if (r.state === 'over' || (r.state !== 'play' && r.state !== 'levelup')) done = true;
     if (!done && shotIdx < SHOTS.length) {
-      await page.waitForTimeout(150);
+      await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 30)))));
       await page.screenshot({ path: `${outDir}/${TAG}-t${String(SHOTS[shotIdx]).padStart(3, '0')}.png`, clip: process.env.CLIP ? (c => ({ x: +c[0], y: +c[1], width: +c[2], height: +c[3] }))(process.env.CLIP.split(',')) : undefined });
       shotIdx++;
       if (process.env.STOP && shotIdx >= SHOTS.length) done = true;

@@ -26,6 +26,17 @@ function ring(e, n, spd, dmg, off, gap) {
   A().sfx('shoot');
 }
 
+// 在玩家周围找一个「直线走得到」的落点（不隔河、不隔墙），找不到再退回最近可站立点
+function reachSpot(dist) {
+  const P = G.p, M = SF.Map, a0 = Math.random() * TAU;
+  for (let i = 0; i < 16; i++) {
+    const a = a0 + i * 2.399, tx = P.x + Math.cos(a) * dist, ty = P.y + Math.sin(a) * dist * 0.8;
+    let ok = M.valid(tx, ty, 30);
+    for (let s = 1; ok && s < 10; s++) ok = M.valid(P.x + (tx - P.x) * s / 10, P.y + (ty - P.y) * s / 10, 12);
+    if (ok) return [tx, ty];
+  }
+  return M.nearestValid(P.x + Math.cos(a0) * dist, P.y + Math.sin(a0) * dist * 0.8);
+}
 /* ======================= 生命周期 ======================= */
 B.start = function () { G.bossFx = []; G.bossIntro = null; G.bossLog = []; };
 B.init = function (e) {
@@ -33,19 +44,19 @@ B.init = function (e) {
   e.kind = k; e.intro = 1.7; e.noTouch = true; e.bs = 'idle'; e.bt = 0; e.cd = 1.2; e.pi = 0; e.ph2 = false; e.trans = 0;
   e.onHurt = onHurt;
   if (k !== 'beast') { // 机关与古树直接在战场中登场
-    const a = Math.random() * TAU, p = SF.Map.nearestValid(P.x + Math.cos(a) * 250, P.y + Math.sin(a) * 200);
+    const p = reachSpot(250);
     e.x = p[0]; e.y = p[1];
   }
   if (k === 'beast') { e.fa = Math.atan2(P.y - e.y, P.x - e.x); e.crack = 0; e.wx = -15; e.wy = -12; }
   else if (k === 'engine') { e.pyl = []; e.wx = 0; e.wy = -6; e.look = 'shield'; e.beam = null; }
-  else { e.roots = []; e.wx = 0; e.wy = -8; e.rise = 1; }
+  else { e.roots = []; e.wx = 0; e.wy = -8; e.rise = 1; e.treeNoTouch = true; }
   G.bossIntro = { t: 2.6, T: 2.6, name: e.def.name, sub: e.def.title };
   e.log = { id: e.def.id, t0: +G.time.toFixed(1), hp0: Math.round(G.p.hp), taken0: G.damageTaken }; G.bossLog.push(e.log);
   G.fx.push({ k: 'ring', x: e.x, y: e.y, r: 10, max: 160, life: 0.8, T: 0.8, col: e.def.c2 });
   V().burst(e.x, e.y, e.def.c2, 20, 240, 0.8, 4, 'shard');
 };
 function introEnd(e) {
-  e.noTouch = false;
+  e.noTouch = !!e.treeNoTouch;   // 古树不造成接触伤害，近战可以贴身输出
   G.fx.push({ k: 'ring', x: e.x, y: e.y, r: 20, max: 260, life: 0.5, T: 0.5, col: '#ffffff' });
   C().shake(9); A().sfx('slam');
   if (e.kind === 'engine') spawnPylons(e, 3);
@@ -200,10 +211,12 @@ AI.beast = function (e, dt, dx, dy, d) {
 
 /* ======================= B 雷霆机关 ======================= */
 function spawnPylons(e, n) {
-  const off = Math.random() * TAU;
+  const off = Math.random() * TAU, P = G.p;
+  // 以「机关与玩家之间」为圆心部署，保证电塔落在玩家这一侧、走得到
+  const cx = (e.x + P.x) / 2, cy = (e.y + P.y) / 2;
   e.pyl = [];
   for (let i = 0; i < n; i++) {
-    const a = off + i / n * TAU, p = SF.Map.nearestValid(e.x + Math.cos(a) * 150, e.y + Math.sin(a) * 125);
+    const a = off + i / n * TAU, p = SF.Map.nearestValid(cx + Math.cos(a) * 150, cy + Math.sin(a) * 125);
     const py = C().spawnEnemy('pylon', p[0], p[1]);
     py.owner = e; py.noTouch = true; py.fireT = 2 + i * 0.8;
     py.onDie = q => { const left = e.pyl.filter(x => !x.dead && x !== q).length; if (!e.dead) { if (e.cast > 0) Cb().interrupt(e); if (left === 0) overload(e); else say(e, '电塔 ' + left, '#7ae8ff'); } };
@@ -250,8 +263,24 @@ AI.engine = function (e, dt, dx, dy, d) {
     return Z;
   }
   if (e.bs === 'sweepT') { e.bt -= dt; if (e.bt <= 0) { e.bs = 'idle'; e.beam = { ang: e.sa, dir: e.sd, rate: ph2 ? 1.25 : 1.0, t: ph2 ? 2.0 : 1.7, len: 400 }; A().sfx('ult'); } return Z; }
-  // 悬浮：与玩家保持中距离
-  if (d > 280) { vx = dx / d * e.spd; vy = dy / d * e.spd; } else if (d < 150) { vx = -dx / d * e.spd; vy = -dy / d * e.spd; }
+  // 悬浮：与玩家保持中距离；被拉远时加速追上
+  const sp = d > 420 ? 170 : e.spd;
+  if (d > 280) { vx = dx / d * sp; vy = dy / d * sp; } else if (d < 150) { vx = -dx / d * e.spd; vy = -dy / d * e.spd; }
+  // 战场被拖走（电塔全在远处）：把剩余电塔召回到玩家附近重新部署，避免「护盾常驻、塔在屏幕外」
+  if (e.pylN > 0) {
+    let nearPy = 1e9; for (const q of e.pyl) if (!q.dead) nearPy = Math.min(nearPy, Math.hypot(q.x - P.x, q.y - P.y));
+    e.farT = nearPy > 430 ? (e.farT || 0) + dt : 0;
+    if (e.farT > 2.5 && d < 330) {
+      e.farT = 0; const alive = e.pyl.filter(q => !q.dead), off = Math.random() * TAU, cx = (e.x + P.x) / 2, cy = (e.y + P.y) / 2;
+      alive.forEach((q, i) => {
+        V().burst(q.x, q.y, '#7ae8ff', 8, 160, 0.4, 3, 'spark');
+        const a = off + i / alive.length * TAU, p = SF.Map.nearestValid(cx + Math.cos(a) * 150, cy + Math.sin(a) * 125);
+        q.x = p[0]; q.y = p[1];
+        G.fx.push({ k: 'ring', x: q.x, y: q.y, r: 6, max: 46, life: 0.35, T: 0.35, col: '#7ae8ff' });
+      });
+      say(e, '电塔重新部署', '#7ae8ff'); A().sfx('warn');
+    }
+  }
   e.cd -= dt;
   if (e.cd <= 0) {
     const seq = ['strike', 'sweep', 'tether', 'cast'];
@@ -304,6 +333,13 @@ AI.treant = function (e, dt, dx, dy, d) {
   if (ph2 && e.leaf > 0) { e.leaf -= dt; e.lt = (e.lt || 0) - dt; if (e.lt <= 0) { e.lt = 0.16; e.la = (e.la || 0) + 0.55; C().shootAt(e.x, e.y - 10, e.la, 115, e.dmg * 0.4, '#9ad85a', 5); C().shootAt(e.x, e.y - 10, e.la + Math.PI, 115, e.dmg * 0.4, '#9ad85a', 5); } }
   // 逃得太远：脚下冒出根刺把人赶回来
   if (d > 470) { e.far = (e.far || 0) - dt; if (e.far <= 0) { e.far = 1.1; tele({ k: 'circle', x: P.x + P.vx * 0.3, y: P.y + P.vy * 0.3, r: 40, t: 0.7, dmg: e.dmg * 0.8, owner: e, col: '#ff8a3a' }); } }
+  // 玩家长时间远离（被怪群挤走或绕到地形另一侧）：古树遁地，在玩家附近带预警地重新破土，避免关底战停滞
+  e.awayT = d > 600 ? (e.awayT || 0) + dt : Math.min(e.awayT || 0, 0);
+  if (e.awayT > 5 && e.bs === 'idle' && !(e.stun > 0)) {
+    e.awayT = -4; const p = reachSpot(210);
+    say(e, '遁地', '#c8a05a'); A().sfx('warn');
+    tele({ k: 'circle', x: p[0], y: p[1], r: 64, t: 1.5, dmg: e.dmg, owner: e, col: '#ff8a3a', on: o => { boom(e.x, e.y, 40, ['#8a6a3a', '#c8a05a']); e.x = o.x; e.y = o.y; boom(o.x, o.y, 70, ['#c8a05a', '#ffe08a']); C().shake(12); } });
+  }
   e.cd -= dt;
   if (e.cd <= 0) {
     const seq = ['spikes', 'cage', 'slam', 'seeds', 'spikes', 'slam'];

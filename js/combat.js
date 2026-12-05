@@ -13,9 +13,9 @@ Cb.angDiff = angDiff;
 // 普攻形态（按英雄武器）
 SF.BASIC = {
   staff: { name: '星辉法杖', desc: '沿瞄准方向连射星辉弹，可穿透 1 个敌人', cd: 0.40, dmg: 11, range: 330, spd: 560 },
-  sword: { name: '破阵长剑', desc: '近身三连斩，第三击范围更大并可斩落弹幕', cd: 0.42, dmg: 17, range: 78 },
+  sword: { name: '破阵长剑', desc: '近身三连斩，第三击范围更大并可斩落弹幕', cd: 0.42, dmg: 19, range: 78 },
   bow:   { name: '逐风长弓', desc: '远距离穿透箭，对远处目标伤害更高', cd: 0.52, dmg: 16, range: 430, spd: 820 },
-  flask: { name: '炼金药瓶', desc: '抛掷药瓶，在落点爆炸造成范围伤害', cd: 0.72, dmg: 15, range: 230, rad: 50 }
+  flask: { name: '炼金药瓶', desc: '抛掷药瓶，在落点爆炸造成范围伤害', cd: 0.72, dmg: 17, range: 230, rad: 50 }
 };
 // 主动技能
 SF.SKILLS = {

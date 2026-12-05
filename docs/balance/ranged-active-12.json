@@ -1,0 +1,62 @@
+{
+ "policy": "active",
+ "stage": "meadow",
+ "char": "vera",
+ "seed": "12",
+ "build": "ranged",
+ "vp": "1280x720",
+ "result": {
+  "state": "over",
+  "time": 484.4,
+  "kills": 2172,
+  "level": 27,
+  "hp": 100,
+  "maxHp": 100,
+  "enemies": 0,
+  "victory": true,
+  "bossKills": 3,
+  "weapons": "axe8*,drone8*,ricochet8,poison8*,vortex8,meteor8",
+  "skills": "lance5,lunge5,starfall1,basic5",
+  "dmgTaken": 128,
+  "share": {
+   "basic": 0.21,
+   "skill": 0.16,
+   "weapon": 0.62
+  },
+  "casts": 132,
+  "dodges": 33,
+  "perfect": 4,
+  "breaks": 22,
+  "interrupts": 0,
+  "bosses": [
+   {
+    "id": "b_beast",
+    "t0": 130,
+    "hp0": 77,
+    "taken0": 24,
+    "t1": 175.8,
+    "dur": 45.8,
+    "taken": 0
+   },
+   {
+    "id": "b_engine",
+    "t0": 275,
+    "hp0": 100,
+    "taken0": 36,
+    "t1": 310.4,
+    "dur": 35.4,
+    "taken": 0
+   },
+   {
+    "id": "b_treant",
+    "t0": 420,
+    "hp0": 98,
+    "taken0": 128,
+    "t1": 482,
+    "dur": 62,
+    "taken": 0
+   }
+  ]
+ },
+ "errors": []
+}

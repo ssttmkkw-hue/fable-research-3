@@ -1,0 +1,41 @@
+{
+ "policy": "afk",
+ "stage": "meadow",
+ "char": "vera",
+ "seed": "12",
+ "build": "",
+ "vp": "1280x720",
+ "result": {
+  "state": "over",
+  "time": 142.5,
+  "kills": 253,
+  "level": 3,
+  "hp": -20,
+  "maxHp": 100,
+  "enemies": 3,
+  "victory": false,
+  "bossKills": 0,
+  "weapons": "axe1",
+  "skills": "lance1,lunge1,starfall1,basic2",
+  "dmgTaken": 134,
+  "share": {
+   "basic": 0.91,
+   "skill": 0,
+   "weapon": 0.08
+  },
+  "casts": 0,
+  "dodges": 0,
+  "perfect": 0,
+  "breaks": 0,
+  "interrupts": 0,
+  "bosses": [
+   {
+    "id": "b_beast",
+    "t0": 130,
+    "hp0": 58,
+    "taken0": 51
+   }
+  ]
+ },
+ "errors": []
+}

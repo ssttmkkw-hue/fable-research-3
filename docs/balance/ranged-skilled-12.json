@@ -1,0 +1,53 @@
+{
+ "policy": "skilled",
+ "stage": "meadow",
+ "char": "vera",
+ "seed": "12",
+ "build": "ranged",
+ "vp": "1280x720",
+ "result": {
+  "state": "over",
+  "time": 377,
+  "kills": 1195,
+  "level": 21,
+  "hp": -1,
+  "maxHp": 100,
+  "enemies": 76,
+  "victory": false,
+  "bossKills": 2,
+  "weapons": "axe7,bolt4,orbit3,ricochet6,meteor2,summon2",
+  "skills": "lance5,lunge5,starfall1,basic5",
+  "dmgTaken": 187,
+  "share": {
+   "basic": 0.36,
+   "skill": 0.23,
+   "weapon": 0.4
+  },
+  "casts": 89,
+  "dodges": 26,
+  "perfect": 3,
+  "breaks": 9,
+  "interrupts": 4,
+  "bosses": [
+   {
+    "id": "b_beast",
+    "t0": 130,
+    "hp0": 90,
+    "taken0": 12,
+    "t1": 159.6,
+    "dur": 29.6,
+    "taken": 0
+   },
+   {
+    "id": "b_engine",
+    "t0": 275,
+    "hp0": 100,
+    "taken0": 12,
+    "t1": 344.1,
+    "dur": 69.1,
+    "taken": 39
+   }
+  ]
+ },
+ "errors": []
+}

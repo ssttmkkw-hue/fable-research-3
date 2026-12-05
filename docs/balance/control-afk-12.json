@@ -1,0 +1,41 @@
+{
+ "policy": "afk",
+ "stage": "meadow",
+ "char": "yuki",
+ "seed": "12",
+ "build": "",
+ "vp": "1280x720",
+ "result": {
+  "state": "over",
+  "time": 149.8,
+  "kills": 255,
+  "level": 2,
+  "hp": -19,
+  "maxHp": 100,
+  "enemies": 7,
+  "victory": false,
+  "bossKills": 0,
+  "weapons": "nova1,aura1,orbit1,bolt1,vortex1",
+  "skills": "well2,shatter2,starfall1,basic1",
+  "dmgTaken": 119,
+  "share": {
+   "basic": 0.77,
+   "skill": 0,
+   "weapon": 0.23
+  },
+  "casts": 0,
+  "dodges": 0,
+  "perfect": 0,
+  "breaks": 1,
+  "interrupts": 0,
+  "bosses": [
+   {
+    "id": "b_beast",
+    "t0": 130,
+    "hp0": 79,
+    "taken0": 21
+   }
+  ]
+ },
+ "errors": []
+}

@@ -1,0 +1,62 @@
+{
+ "policy": "skilled",
+ "stage": "meadow",
+ "char": "vera",
+ "seed": "11",
+ "build": "ranged",
+ "vp": "1280x720",
+ "result": {
+  "state": "over",
+  "time": 478.5,
+  "kills": 2021,
+  "level": 23,
+  "hp": 100,
+  "maxHp": 100,
+  "enemies": 0,
+  "victory": true,
+  "bossKills": 3,
+  "weapons": "axe8*,bolt8,gatling8,chain8,summon6,poison5",
+  "skills": "lance5,lunge5,starfall1,basic5",
+  "dmgTaken": 127,
+  "share": {
+   "basic": 0.24,
+   "skill": 0.22,
+   "weapon": 0.53
+  },
+  "casts": 138,
+  "dodges": 44,
+  "perfect": 4,
+  "breaks": 17,
+  "interrupts": 5,
+  "bosses": [
+   {
+    "id": "b_beast",
+    "t0": 130,
+    "hp0": 89,
+    "taken0": 22,
+    "t1": 169.6,
+    "dur": 39.6,
+    "taken": 0
+   },
+   {
+    "id": "b_engine",
+    "t0": 275,
+    "hp0": 100,
+    "taken0": 22,
+    "t1": 331.8,
+    "dur": 56.8,
+    "taken": 43
+   },
+   {
+    "id": "b_treant",
+    "t0": 420,
+    "hp0": 86,
+    "taken0": 96,
+    "t1": 476.1,
+    "dur": 56.1,
+    "taken": 31
+   }
+  ]
+ },
+ "errors": []
+}

@@ -1,0 +1,50 @@
+{
+ "policy": "kite",
+ "stage": "meadow",
+ "char": "yuki",
+ "seed": "11",
+ "build": "control",
+ "vp": "1280x720",
+ "result": {
+  "state": "over",
+  "time": 392.1,
+  "kills": 935,
+  "level": 17,
+  "hp": -29,
+  "maxHp": 130,
+  "enemies": 37,
+  "victory": false,
+  "bossKills": 1,
+  "weapons": "nova3,poison5,chain3,summon2,bolt1,drone2",
+  "skills": "well2,shatter4,starfall1,basic2",
+  "dmgTaken": 505,
+  "share": {
+   "basic": 0.42,
+   "skill": 0,
+   "weapon": 0.58
+  },
+  "casts": 0,
+  "dodges": 0,
+  "perfect": 0,
+  "breaks": 24,
+  "interrupts": 1,
+  "bosses": [
+   {
+    "id": "b_beast",
+    "t0": 130,
+    "hp0": 115,
+    "taken0": 0,
+    "t1": 243.2,
+    "dur": 113.2,
+    "taken": 153
+   },
+   {
+    "id": "b_engine",
+    "t0": 275,
+    "hp0": 111,
+    "taken0": 176
+   }
+  ]
+ },
+ "errors": []
+}

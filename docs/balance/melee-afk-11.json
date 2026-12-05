@@ -1,0 +1,41 @@
+{
+ "policy": "afk",
+ "stage": "meadow",
+ "char": "kane",
+ "seed": "11",
+ "build": "",
+ "vp": "1280x720",
+ "result": {
+  "state": "over",
+  "time": 149.4,
+  "kills": 255,
+  "level": 7,
+  "hp": -7,
+  "maxHp": 130,
+  "enemies": 7,
+  "victory": false,
+  "bossKills": 0,
+  "weapons": "orbit1,axe1,vortex1,meteor1",
+  "skills": "lunge1,shatter2,starfall1,basic2",
+  "dmgTaken": 148,
+  "share": {
+   "basic": 0.55,
+   "skill": 0,
+   "weapon": 0.45
+  },
+  "casts": 0,
+  "dodges": 0,
+  "perfect": 0,
+  "breaks": 1,
+  "interrupts": 0,
+  "bosses": [
+   {
+    "id": "b_beast",
+    "t0": 130,
+    "hp0": 115,
+    "taken0": 18
+   }
+  ]
+ },
+ "errors": []
+}

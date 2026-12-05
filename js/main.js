@@ -10,6 +10,13 @@ function boot() {
   const s = SF.Save.data.set;
   SF.Audio.set(s.sound, s.music);
   SF.Render.init(document.getElementById('cv'));
+  if (SF.Render.failed) {   // 不支持 WebGL2：明确告知，而不是黑屏
+    const d = document.createElement('div');
+    d.style.cssText = 'position:fixed;inset:0;z-index:999;display:flex;align-items:center;justify-content:center;padding:24px;background:#12141c;color:#e8e2d0;font:16px/1.7 system-ui,sans-serif;text-align:center';
+    d.textContent = '当前浏览器不支持 WebGL2，无法运行本游戏。请升级浏览器，或换用较新的 Chrome / Safari / Edge。';
+    document.body.appendChild(d);
+    return;
+  }
   SF.Input.init();
   document.documentElement.style.setProperty('--coin', 'url(' + SF.Sprites.pickupURL('coin') + ')');
   SF.UI.init();
@@ -39,7 +46,7 @@ function boot() {
     requestAnimationFrame(frame);
     let dt = (now - last) / 1000; last = now;
     if (dt > 0.1) dt = 0.1;
-    if (G.state === 'play') {
+    if (G.state === 'play' && !SF.frozen) {   // SF.frozen：自动化测试逐帧步进时冻结实时循环
       SF.Render.perfSample(dt);
       const n = Math.max(1, Math.ceil(dt / 0.034));
       for (let i = 0; i < n; i++) SF.Game.update(dt / n);

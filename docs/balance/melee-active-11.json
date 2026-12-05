@@ -1,0 +1,53 @@
+{
+ "policy": "active",
+ "stage": "meadow",
+ "char": "kane",
+ "seed": "11",
+ "build": "melee",
+ "vp": "1280x720",
+ "result": {
+  "state": "over",
+  "time": 368.6,
+  "kills": 1242,
+  "level": 20,
+  "hp": -14,
+  "maxHp": 130,
+  "enemies": 57,
+  "victory": false,
+  "bossKills": 2,
+  "weapons": "orbit5,bolt3,summon3,meteor2,axe5,drone1",
+  "skills": "lunge5,shatter5,starfall1,basic3",
+  "dmgTaken": 555,
+  "share": {
+   "basic": 0.25,
+   "skill": 0.34,
+   "weapon": 0.4
+  },
+  "casts": 100,
+  "dodges": 34,
+  "perfect": 6,
+  "breaks": 9,
+  "interrupts": 2,
+  "bosses": [
+   {
+    "id": "b_beast",
+    "t0": 130,
+    "hp0": 125,
+    "taken0": 38,
+    "t1": 163.3,
+    "dur": 33.3,
+    "taken": 0
+   },
+   {
+    "id": "b_engine",
+    "t0": 275,
+    "hp0": 130,
+    "taken0": 58,
+    "t1": 321.8,
+    "dur": 46.8,
+    "taken": 88
+   }
+  ]
+ },
+ "errors": []
+}

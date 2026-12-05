@@ -1,0 +1,56 @@
+{
+ "policy": "kite",
+ "stage": "meadow",
+ "char": "vera",
+ "seed": "11",
+ "build": "ranged",
+ "vp": "1280x720",
+ "result": {
+  "state": "over",
+  "time": 448,
+  "kills": 1175,
+  "level": 16,
+  "hp": -5,
+  "maxHp": 130,
+  "enemies": 69,
+  "victory": false,
+  "bossKills": 1,
+  "weapons": "axe3,poison5,chain4,bolt5,beam3,drone6",
+  "skills": "lance1,lunge5,starfall1,basic4",
+  "dmgTaken": 449,
+  "share": {
+   "basic": 0.39,
+   "skill": 0,
+   "weapon": 0.6
+  },
+  "casts": 0,
+  "dodges": 0,
+  "perfect": 0,
+  "breaks": 22,
+  "interrupts": 0,
+  "bosses": [
+   {
+    "id": "b_beast",
+    "t0": 130,
+    "hp0": 100,
+    "taken0": 36,
+    "t1": 242.2,
+    "dur": 112.2,
+    "taken": 55
+   },
+   {
+    "id": "b_engine",
+    "t0": 275,
+    "hp0": 100,
+    "taken0": 91
+   },
+   {
+    "id": "b_treant",
+    "t0": 420,
+    "hp0": 69,
+    "taken0": 280
+   }
+  ]
+ },
+ "errors": []
+}

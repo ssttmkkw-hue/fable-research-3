@@ -217,7 +217,7 @@ void main() {
   c = mix(c, u_tint.rgb, u_tint.a);
   vec2 q = v_uv - 0.5; float v = dot(q, q);
   c *= 1.0 - u_vig * smoothstep(0.12, 0.6, v);
-  c = mix(c, vec3(0.75, 0.05, 0.1), u_hurt * smoothstep(0.1, 0.5, v) * 0.75);
+  c = mix(c, vec3(0.75, 0.05, 0.1), u_hurt * smoothstep(0.2, 0.62, v) * 0.6);
   c = mix(c, vec3(1.0), u_flash);
   o = vec4(c, 1.0);
 }`;
