@@ -72,6 +72,7 @@ const SHOTS = (process.env.SHOTS || '20,90,200,245,300,400,470,485,500').split('
       await page.waitForTimeout(120);
       await page.screenshot({ path: `${outDir}/${policy}-${stage}-${vp}-t${String(SHOTS[shotIdx]).padStart(3, '0')}.png` });
       shotIdx++;
+      if (process.env.STOP && shotIdx >= SHOTS.length) done = true;
     } else if (!done) done = true;
     if (r.time > 900) done = true;
   }

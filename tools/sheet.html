@@ -1,0 +1,41 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0;background:#3d6d3f">
+<canvas id="c" width="1500" height="1300"></canvas>
+<script src="../js/util.js"></script><script src="../js/data.js"></script><script src="../js/pix.js"></script><script src="../js/art.js"></script>
+<script>
+const g = document.getElementById('c').getContext('2d'); g.imageSmoothingEnabled = false;
+const Z = +(new URLSearchParams(location.search).get('z') || 4);
+let x = 8, y = 8, rowH = 0;
+g.fillStyle = '#4a7a48'; g.fillRect(0, 0, 1500, 650); g.fillStyle = '#2a2438'; g.fillRect(0, 650, 1500, 650);
+function put(b, which, allFrames) {
+  if (!b) return;
+  const fr = allFrames ? b.frames : [b.frames[0]];
+  for (const f of fr) {
+    const c = SF.Pix.toCanvas(f, Z, which);
+    if (x + c.width > 1490) { x = 8; y += rowH + 6; rowH = 0; }
+    g.drawImage(c, x, y); x += c.width + 4; rowH = Math.max(rowH, c.height);
+  }
+}
+function nl() { x = 8; y += rowH + 8; rowH = 0; }
+const mode = new URLSearchParams(location.search).get('m') || 'all';
+if (mode === 'all') {
+  for (const id in SF.CHARS) put(SF.Art.hero(id, true), 'a', false);
+  nl(); put(SF.Art.hero('aileen', true), 'a', true); put(SF.Art.hero('kane', false), 'a', true); nl();
+  for (const n of ['wp:staff', 'wp:sword', 'wp:bow', 'wp:flask', 'gem0', 'gem1', 'gem2', 'pk:coin', 'pk:heart', 'pk:magnet', 'pk:bomb', 'pk:chest', 'crate', 'barrel', 'root', 'pylon', 'pylon:dead']) put(SF.Art.get(n), 'a', false);
+  nl();
+  for (const id of ['slime', 'bat', 'skeleton', 'orc', 'archer', 'bomber', 'sgolem', 'dmage', 'hound', 'ghost', 'robot', 'edrone']) if (SF.ENEMIES[id]) put(SF.Art.enemy(SF.ENEMIES[id]), 'a', true);
+  nl(); y = Math.max(y, 660);
+  for (const id of ['slime', 'bat', 'skeleton', 'orc', 'archer', 'bomber', 'sgolem', 'dmage', 'hound', 'ghost', 'robot', 'edrone']) if (SF.ENEMIES[id]) put(SF.Art.enemy(SF.ENEMIES[id]), 'a', false);
+  nl();
+  const bs = [{ id: 'tb1', shape: 'beast', r: 38, c1: '#7a5a4a', c2: '#ff8a3a' }, { id: 'tb2', shape: 'engine', r: 40, c1: '#6a7890', c2: '#7ae8ff' }, { id: 'tb3', shape: 'treant', r: 44, c1: '#6a4a2a', c2: '#8aff5a' }, { id: 'tb4', shape: 'crownSlime', r: 44, c1: '#4fbf5f', c2: '#c8ffd0' }];
+  for (const b of bs) put(SF.Art.enemy(b), 'a', false);
+  put(SF.Art.enemy(bs[0], 'open'), 'n', false); put(SF.Art.enemy(bs[2], 'open'), 'a', false); put(SF.Art.enemy(bs[1], 'shield'), 'a', false);
+}
+if (mode === 'hero') { for (const id in SF.CHARS) put(SF.Art.hero(id, true), 'a', false); nl(); for (const id in SF.CHARS) put(SF.Art.hero(id, false), 'n', false); nl(); for (const id of ['slime', 'bat', 'skeleton', 'archer', 'bomber']) put(SF.Art.enemy(SF.ENEMIES[id]), 'a', false); }
+if (mode === 'boss') {
+  const bs = [{ id: 'tb1', shape: 'beast', r: 38, c1: '#7a5a4a', c2: '#ff8a3a' }, { id: 'tb2', shape: 'engine', r: 40, c1: '#6a7890', c2: '#7ae8ff' }, { id: 'tb3', shape: 'treant', r: 44, c1: '#6a4a2a', c2: '#8aff5a' }, { id: 'tb4', shape: 'crownSlime', r: 44, c1: '#4fbf5f', c2: '#c8ffd0' }];
+  for (const b of bs) put(SF.Art.enemy(b), 'a', false); nl();
+  put(SF.Art.enemy(bs[0], 'open'), 'n', false); put(SF.Art.enemy(bs[2], 'open'), 'a', false); put(SF.Art.enemy(bs[1], 'shield'), 'a', false);
+  for (const id of ['robot', 'edrone', 'ghost']) put(SF.Art.enemy(SF.ENEMIES[id]), 'a', false);
+}
+document.title = 'done';
+</script>

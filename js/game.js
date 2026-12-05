@@ -164,7 +164,7 @@ function spawnEnemy(id, x, y, o) {
     id: G.nextId++, def, ai: def.ai, x, y, r: def.r, hp, maxHp: hp, spd: def.spd * (0.92 + Math.random() * 0.16) * (fz ? 1.12 : 1),
     dmg: def.dmg * st.dmgMul * (1 + t * 0.06 + late * 0.08) * (fz ? 1.15 : 1), xp: def.xp * st.xpMul, kx: 0, ky: 0, flash: 0, slow: 1, slowT: 0, stun: 0,
     t: Math.random() * 6, face: 1, hitT: [0, 0, 0, 0, 0, 0, 0, 0], cd: 1 + Math.random() * 2, st: 0, dead: false, boss: !!def.boss,
-    elite: false, spr: SF.Sprites.enemy(def), sc: 1, nv: 0, pi: 0, bst: '', bt: 0, spiral: 0, sp: 0, sa: 0, dx: 0, dy: 0, big: false
+    elite: false, spr: null, sc: 1, nv: 0, pi: 0, bst: '', bt: 0, spiral: 0, sp: 0, sa: 0, dx: 0, dy: 0, big: false
   };
   if (o && o.elite) { e.elite = true; e.hp = e.maxHp = e.maxHp * (G.frenzy ? 8 : 6); e.r *= 1.3; e.sc = 1.3; e.dmg *= 1.3; e.xp *= 6; }
   e.fly = !!(def.fly || FLY_SHAPES[def.shape]);
