@@ -1,0 +1,39 @@
+{
+ "policy": "afk",
+ "stage": "meadow",
+ "char": "kane",
+ "seed": "2",
+ "log": [
+  {
+   "state": "play",
+   "time": 20,
+   "kills": 7,
+   "level": 2,
+   "hp": 10,
+   "maxHp": 130,
+   "enemies": 18,
+   "victory": false,
+   "bossKills": 0,
+   "weapons": "orbit1",
+   "dmgTaken": 120,
+   "simMs": 163,
+   "steps": 1200
+  },
+  {
+   "state": "over",
+   "time": 21.3,
+   "kills": 8,
+   "level": 2,
+   "hp": -2,
+   "maxHp": 130,
+   "enemies": 19,
+   "victory": false,
+   "bossKills": 0,
+   "weapons": "orbit1",
+   "dmgTaken": 132,
+   "simMs": 6,
+   "steps": 53
+  }
+ ],
+ "errors": []
+}

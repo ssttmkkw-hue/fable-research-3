@@ -1,0 +1,39 @@
+{
+ "policy": "kite",
+ "stage": "meadow",
+ "char": "aileen",
+ "seed": "1",
+ "log": [
+  {
+   "state": "play",
+   "time": 20,
+   "kills": 21,
+   "level": 3,
+   "hp": 100,
+   "maxHp": 100,
+   "enemies": 4,
+   "victory": false,
+   "bossKills": 0,
+   "weapons": "bolt1",
+   "dmgTaken": 0,
+   "simMs": 141,
+   "steps": 1201
+  },
+  {
+   "state": "over",
+   "time": 83,
+   "kills": 92,
+   "level": 5,
+   "hp": 0,
+   "maxHp": 100,
+   "enemies": 25,
+   "victory": false,
+   "bossKills": 0,
+   "weapons": "bolt1",
+   "dmgTaken": 100,
+   "simMs": 446,
+   "steps": 3755
+  }
+ ],
+ "errors": []
+}

@@ -1,0 +1,39 @@
+{
+ "policy": "afk",
+ "stage": "meadow",
+ "char": "aileen",
+ "seed": "1",
+ "log": [
+  {
+   "state": "play",
+   "time": 20,
+   "kills": 22,
+   "level": 1,
+   "hp": 100,
+   "maxHp": 100,
+   "enemies": 3,
+   "victory": false,
+   "bossKills": 0,
+   "weapons": "bolt1",
+   "dmgTaken": 0,
+   "simMs": 142,
+   "steps": 1199
+  },
+  {
+   "state": "over",
+   "time": 41.2,
+   "kills": 45,
+   "level": 3,
+   "hp": -1,
+   "maxHp": 100,
+   "enemies": 14,
+   "victory": false,
+   "bossKills": 0,
+   "weapons": "bolt1",
+   "dmgTaken": 101,
+   "simMs": 126,
+   "steps": 1251
+  }
+ ],
+ "errors": []
+}
