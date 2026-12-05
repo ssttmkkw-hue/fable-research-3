@@ -1,0 +1,413 @@
+{
+ "summary": {
+  "pc": {
+   "moved": true,
+   "mouseAim": true,
+   "holdPreview": true,
+   "castOnRelease": true,
+   "circlePreview": true,
+   "cancelKeepsCd": true,
+   "tapCast": true,
+   "dodge": true,
+   "aimFollowsMouse": true
+  },
+  "landscape": {
+   "moveStick": true,
+   "aimStick": true,
+   "skillHoldPreview": true,
+   "skillRelease": true,
+   "cancelShown": true,
+   "cancelWorks": true,
+   "dodgeBtn": true
+  },
+  "portrait": {
+   "moveStick": true,
+   "aimStick": true,
+   "skillHoldPreview": true,
+   "skillRelease": true,
+   "cancelShown": true,
+   "cancelWorks": true,
+   "dodgeBtn": true
+  }
+ },
+ "res": {
+  "pc": {
+   "moved": true,
+   "mouseAim": true,
+   "holdPreview": true,
+   "castOnRelease": true,
+   "circlePreview": true,
+   "cancelKeepsCd": true,
+   "tapCast": true,
+   "dodge": true,
+   "aimFollowsMouse": true,
+   "detail": {
+    "s0": {
+     "x": 0,
+     "y": 180,
+     "aim": -1.54,
+     "aimOn": false,
+     "casts": 0,
+     "dodges": 0,
+     "hold": null,
+     "preview": null,
+     "cd": [
+      0,
+      0,
+      0
+     ],
+     "state": "play",
+     "t": 0,
+     "kills": 0,
+     "proj": 0
+    },
+    "s1": {
+     "x": 115,
+     "y": 180,
+     "aim": -0.38,
+     "aimOn": true,
+     "casts": 0,
+     "dodges": 0,
+     "hold": null,
+     "preview": null,
+     "cd": [
+      0,
+      0,
+      0
+     ],
+     "state": "play",
+     "t": 1,
+     "kills": 0,
+     "proj": 1
+    },
+    "s2": {
+     "x": 104,
+     "y": 184,
+     "aim": -0.38,
+     "aimOn": true,
+     "casts": 1,
+     "dodges": 0,
+     "hold": null,
+     "preview": null,
+     "cd": [
+      4.9,
+      0,
+      0
+     ],
+     "state": "play",
+     "t": 2.4,
+     "kills": 0,
+     "proj": 3
+    },
+    "s3": {
+     "x": 104,
+     "y": 184,
+     "aim": 2.59,
+     "aimOn": true,
+     "casts": 2,
+     "dodges": 0,
+     "hold": null,
+     "preview": null,
+     "cd": [
+      3.6,
+      10.9,
+      0
+     ],
+     "state": "play",
+     "t": 3.7,
+     "kills": 2,
+     "proj": 2
+    },
+    "s4": {
+     "x": -98,
+     "y": 184,
+     "aim": 2.59,
+     "aimOn": true,
+     "casts": 2,
+     "dodges": 1,
+     "hold": null,
+     "preview": null,
+     "cd": [
+      3,
+      10.1,
+      0
+     ],
+     "state": "play",
+     "t": 4.3,
+     "kills": 5,
+     "proj": 1
+    },
+    "s5": {
+     "x": -98,
+     "y": 184,
+     "aim": 2.6,
+     "aimOn": true,
+     "casts": 2,
+     "dodges": 1,
+     "hold": null,
+     "preview": null,
+     "cd": [
+      2.3,
+      9.3,
+      0
+     ],
+     "state": "play",
+     "t": 5.1,
+     "kills": 6,
+     "proj": 2
+    }
+   }
+  },
+  "landscape": {
+   "moveStick": true,
+   "aimStick": true,
+   "skillHoldPreview": true,
+   "skillRelease": true,
+   "cancelShown": true,
+   "cancelWorks": true,
+   "dodgeBtn": true,
+   "detail": {
+    "s0": {
+     "x": 0,
+     "y": 180,
+     "aim": 0,
+     "aimOn": false,
+     "casts": 0,
+     "dodges": 0,
+     "hold": null,
+     "preview": null,
+     "cd": [
+      0,
+      0,
+      0
+     ],
+     "state": "play",
+     "t": 0,
+     "kills": 0,
+     "proj": 0
+    },
+    "s1": {
+     "x": 140,
+     "y": 180,
+     "aim": -1.57,
+     "aimOn": true,
+     "casts": 0,
+     "dodges": 0,
+     "hold": null,
+     "preview": null,
+     "cd": [
+      0,
+      0,
+      0
+     ],
+     "state": "play",
+     "t": 1.7,
+     "kills": 0,
+     "proj": 0
+    },
+    "sHold": {
+     "x": 254,
+     "y": 180,
+     "aim": -2.6,
+     "aimOn": false,
+     "casts": 0,
+     "dodges": 0,
+     "hold": "lunge",
+     "preview": "line",
+     "cd": [
+      0,
+      0,
+      0
+     ],
+     "state": "play",
+     "t": 3.7,
+     "kills": 0,
+     "proj": 0
+    },
+    "s2": {
+     "x": 79,
+     "y": 75,
+     "aim": 0,
+     "aimOn": false,
+     "casts": 1,
+     "dodges": 0,
+     "hold": null,
+     "preview": null,
+     "cd": [
+      4.4,
+      0,
+      0
+     ],
+     "state": "play",
+     "t": 4.6,
+     "kills": 2,
+     "proj": 0
+    },
+    "s3": {
+     "x": 79,
+     "y": 75,
+     "aim": 0.96,
+     "aimOn": false,
+     "casts": 1,
+     "dodges": 0,
+     "hold": null,
+     "preview": null,
+     "cd": [
+      2.6,
+      0,
+      0
+     ],
+     "state": "play",
+     "t": 6.5,
+     "kills": 2,
+     "proj": 0
+    },
+    "s4": {
+     "x": 190,
+     "y": 196,
+     "aim": 0,
+     "aimOn": false,
+     "casts": 1,
+     "dodges": 1,
+     "hold": null,
+     "preview": null,
+     "cd": [
+      1.9,
+      0,
+      0
+     ],
+     "state": "play",
+     "t": 7.1,
+     "kills": 4,
+     "proj": 0
+    }
+   }
+  },
+  "portrait": {
+   "moveStick": true,
+   "aimStick": true,
+   "skillHoldPreview": true,
+   "skillRelease": true,
+   "cancelShown": true,
+   "cancelWorks": true,
+   "dodgeBtn": true,
+   "detail": {
+    "s0": {
+     "x": 0,
+     "y": 180,
+     "aim": 0,
+     "aimOn": false,
+     "casts": 0,
+     "dodges": 0,
+     "hold": null,
+     "preview": null,
+     "cd": [
+      0,
+      0,
+      0
+     ],
+     "state": "play",
+     "t": 0,
+     "kills": 0,
+     "proj": 0
+    },
+    "s1": {
+     "x": 146,
+     "y": 180,
+     "aim": -1.57,
+     "aimOn": true,
+     "casts": 0,
+     "dodges": 0,
+     "hold": null,
+     "preview": null,
+     "cd": [
+      0,
+      0,
+      0
+     ],
+     "state": "play",
+     "t": 1.7,
+     "kills": 0,
+     "proj": 0
+    },
+    "sHold": {
+     "x": 252,
+     "y": 180,
+     "aim": -2.6,
+     "aimOn": false,
+     "casts": 0,
+     "dodges": 0,
+     "hold": "lunge",
+     "preview": "line",
+     "cd": [
+      0,
+      0,
+      0
+     ],
+     "state": "play",
+     "t": 3.7,
+     "kills": 0,
+     "proj": 0
+    },
+    "s2": {
+     "x": 77,
+     "y": 75,
+     "aim": 0,
+     "aimOn": false,
+     "casts": 1,
+     "dodges": 0,
+     "hold": null,
+     "preview": null,
+     "cd": [
+      5.1,
+      0,
+      0
+     ],
+     "state": "play",
+     "t": 4.6,
+     "kills": 2,
+     "proj": 0
+    },
+    "s3": {
+     "x": 77,
+     "y": 75,
+     "aim": -1.81,
+     "aimOn": false,
+     "casts": 1,
+     "dodges": 0,
+     "hold": null,
+     "preview": null,
+     "cd": [
+      3.3,
+      0,
+      0
+     ],
+     "state": "play",
+     "t": 6.3,
+     "kills": 3,
+     "proj": 0
+    },
+    "s4": {
+     "x": -57,
+     "y": 170,
+     "aim": 1.13,
+     "aimOn": false,
+     "casts": 1,
+     "dodges": 1,
+     "hold": null,
+     "preview": null,
+     "cd": [
+      2.7,
+      0,
+      0
+     ],
+     "state": "play",
+     "t": 6.9,
+     "kills": 4,
+     "proj": 0
+    }
+   }
+  }
+ },
+ "errs": []
+}

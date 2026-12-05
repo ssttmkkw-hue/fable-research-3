@@ -410,3 +410,8 @@ button.link { color: #9fd8ff; font: 700 12px system-ui; text-decoration: underli
 .lo.dis { opacity: .45; }
 .lo-ds { font: 500 12px/1.45 system-ui; color: var(--dim); margin: 0 0 4px 26px; }
 .lo-ds b { color: #8fe8ff; }
+
+/* ---------- 横幅：窄屏/矮屏下不与 Boss 血条、挑战面板、提示重叠 ---------- */
+#banner { box-sizing: border-box; padding: 0 16px !important; overflow-wrap: anywhere; }
+@media (max-width: 560px) { #banner { top: 37% !important; font-size: 16px !important; line-height: 1.35 !important; } .toast { max-width: 46vw; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } }
+@media (orientation: landscape) and (max-height: 520px) { #banner { top: 31% !important; font-size: 17px !important; } }

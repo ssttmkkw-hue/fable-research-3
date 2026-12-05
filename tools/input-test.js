@@ -70,6 +70,7 @@ const st = p => p.evaluate(() => { const G = SF.G, P = G.p, cb = G.cb; return { 
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); delete pts[6];
     await page.waitForTimeout(120); const s3 = await st(page);
     // 闪避按钮
+    await page.evaluate(() => { let n = 0; while (SF.G.state === 'levelup' && n++ < 20) { if (SF.G.chestMode) SF.Game.closeChest(); else SF.Game.pick(0); } });   // 测试途中升级会弹出选择界面，先关掉
     const bd = await page.evaluate(() => { const r = document.getElementById('btn-dash').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
     await page.touchscreen.tap(bd[0], bd[1]); await page.waitForTimeout(200); const s4 = await st(page);
     res[name] = { moveStick: s1.x > s0.x + 30, aimStick: s1.aimOn && s1.aim < -1.0 && s1.aim > -2.1, skillHoldPreview: sHold.hold !== null && !!sHold.preview, skillRelease: s2.casts === s1.casts + 1, cancelShown: cz[2] === 'block', cancelWorks: s3.casts === s2.casts && s3.cd[1] === 0, dodgeBtn: s4.dodges >= 1, detail: { s0, s1, sHold, s2, s3, s4 } };
